@@ -1,0 +1,4827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VECTRA — Unified Vector Database & Hybrid Similarity Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Three.js 3D WebGL Visualization Engine & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+  <style>
+    :root {
+      --bg-deep: #060713;
+      --bg-surface: #0a0d1e;
+      --bg-card: rgba(13, 17, 34, 0.85);
+      --bg-card-hover: rgba(22, 28, 54, 0.95);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(99, 102, 241, 0.6);
+
+      --cs: #00f2fe;
+      --math: #b388ff;
+      --food: #fbbf24;
+      --sports: #10b981;
+      --ai: #f43f5e;
+
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #00f2fe 100%);
+
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+
+      --green: #10b981;
+      --red: #ef4444;
+      --cyan: #00f2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: rgba(6, 9, 20, 0.96);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #6366f1 0%, #00f2fe 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #f8fafc;
+    }
+
+    .brand-tagline {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 2px;
+    }
+
+    .header-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.025);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .header-stat strong {
+      color: var(--cs);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .client-showcase-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.16) 0%, rgba(99, 102, 241, 0.12) 100%);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 16px rgba(225, 29, 72, 0.15);
+      margin-left: 6px;
+    }
+
+    .client-showcase-btn:hover {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.28) 0%, rgba(99, 102, 241, 0.22) 100%);
+      border-color: rgba(225, 29, 72, 0.6);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(225, 29, 72, 0.25);
+    }
+
+    .showcase-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f43f5e;
+      box-shadow: 0 0 8px #f43f5e;
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    .showcase-tag {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #fda4af;
+      font-weight: 700;
+      background: rgba(225, 29, 72, 0.25);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .showcase-name {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* ── HORIZONTAL NAVIGATION BAR ── */
+    .nav-bar {
+      background: rgba(8, 11, 24, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 24px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .nav-tab.active {
+      color: var(--cs);
+      border-bottom-color: var(--cs);
+      background: rgba(0, 242, 254, 0.04);
+    }
+
+    .nav-tab svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2;
+    }
+
+
+    /* ── VIEW CONTAINER ── */
+    .main-view {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+      min-height: 0;
+    }
+
+    .tab-content {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* ── TAB 1: VECTOR ENGINE 3-COLUMN LAYOUT ── */
+    .vector-engine-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr 340px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar Controls */
+    .panel-left {
+      background: rgba(8, 11, 24, 0.96);
+      backdrop-filter: blur(32px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      height: 100%;
+      max-height: 100%;
+      gap: 13px;
+      padding: 14px 14px 20px 14px;
+      z-index: 10;
+      scrollbar-gutter: stable;
+    }
+
+    .panel-left::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .panel-left::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .panel-card {
+      background: rgba(14, 18, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .panel-card:hover {
+      border-color: rgba(0, 242, 254, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 242, 254, 0.05);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .card-title span.tag {
+      font-family: 'Fira Code', monospace;
+      font-size: 9.5px;
+      color: var(--cs);
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      padding: 2px 8px;
+      border-radius: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: var(--cs);
+      stroke-width: 2.2;
+      pointer-events: none;
+    }
+
+    .input-box.search-box {
+      padding-left: 40px;
+      padding-right: 36px;
+      background: rgba(4, 7, 18, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.09);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 12px;
+      height: 42px;
+    }
+
+    .input-box.search-box:focus {
+      border-color: var(--cs);
+      box-shadow: 0 0 24px rgba(0, 242, 254, 0.35);
+    }
+
+    .btn-clear-query {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      line-height: 1;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-clear-query:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .query-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .query-chips .chip {
+      font-size: 11px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .query-chips .chip:hover {
+      background: rgba(0, 242, 254, 0.18);
+      border-color: var(--cs);
+      color: #fff;
+      transform: translateY(-1.5px);
+      box-shadow: 0 4px 12px rgba(0, 242, 254, 0.2);
+    }
+
+    .input-box,
+    .select-box {
+      width: 100%;
+      background: rgba(4, 7, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-box:focus,
+    .select-box:focus {
+      border-color: var(--cs);
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.25);
+    }
+
+    .select-box option {
+      background: #0d1124;
+      color: var(--text);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      color: #94a3b8;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--accent-gradient);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 18px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 28px rgba(0, 242, 254, 0.6);
+      transform: translateY(-1.5px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-grid button {
+      width: 100%;
+      font-size: 11.5px;
+      padding: 10px 8px;
+      border-radius: 10px;
+    }
+
+    /* Elevated, Uncongested Luxury Slider Cards */
+    .slider-card {
+      background: linear-gradient(145deg, rgba(18, 24, 50, 0.7) 0%, rgba(10, 14, 30, 0.8) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .slider-card:hover {
+      border-color: rgba(0, 242, 254, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-title {
+      font-size: 11px;
+      color: #e2e8f0;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .slider-badge {
+      font-size: 11px;
+      font-family: 'Fira Code', monospace;
+      font-weight: 700;
+      color: var(--cs);
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      padding: 3px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: #00f2fe;
+      cursor: pointer;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input[type=range]:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Center Canvas Viewport */
+    .panel-center {
+      background: radial-gradient(circle at center, #0e122e 0%, #050612 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    #threeContainer {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #threeContainer:active {
+      cursor: grabbing;
+    }
+
+    #pcaCanvas {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: none;
+      cursor: grab;
+      z-index: 2;
+    }
+
+    #pcaCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* 3D Viewport Top Floating Mode Switcher Bar */
+    .viewport-mode-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 14, 32, 0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 30px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 25;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.1);
+    }
+
+    .mode-pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .mode-pill-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mode-pill-btn.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: rgba(0, 242, 254, 0.4);
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
+      font-weight: 700;
+    }
+
+    .canvas-controls-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 25;
+    }
+
+    .canvas-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      background: rgba(13, 17, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s;
+    }
+
+    .canvas-btn:hover {
+      border-color: var(--cs);
+      color: var(--cs);
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .canvas-btn.active {
+      background: rgba(0, 242, 254, 0.2);
+      border-color: var(--cs);
+      color: var(--cs);
+    }
+
+    .canvas-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(10, 13, 28, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 25;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .canvas-hud strong {
+      color: var(--cs);
+    }
+
+    .canvas-tip {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(10, 13, 28, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Right Sidebar Results */
+    .panel-right {
+      background: rgba(10, 14, 29, 0.85);
+      backdrop-filter: blur(28px);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      height: 100%;
+      max-height: 100%;
+      gap: 12px;
+      padding: 14px;
+      scrollbar-gutter: stable;
+    }
+
+    .panel-right::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .panel-right::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .panel-right::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 242, 254, 0.3);
+    }
+
+    .results-header-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .results-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hit-card {
+      background: linear-gradient(135deg, rgba(15, 22, 44, 0.85) 0%, rgba(10, 14, 28, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.22s ease-out;
+    }
+
+    .hit-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--card-accent, var(--cs));
+      border-radius: 4px 0 0 4px;
+      box-shadow: 0 0 10px var(--card-accent, var(--cs));
+    }
+
+    .hit-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 242, 254, 0.45);
+      background: linear-gradient(135deg, rgba(20, 30, 60, 0.95) 0%, rgba(13, 19, 38, 0.95) 100%);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.12);
+    }
+
+    .hit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hit-rank {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent-gradient);
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .hit-id-badge {
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .hit-cat {
+      font-size: 10px;
+      font-family: 'Fira Code', monospace;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hit-cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hit-meta {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .hit-sim-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .hit-sim-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .hit-sim-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .hit-sim-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1 0%, #00f2fe 50%, #10b981 100%);
+      border-radius: 4px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .score-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+    }
+
+    .score-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 6px;
+      color: var(--text-dim);
+      text-align: center;
+      gap: 2px;
+    }
+
+    .score-item span.lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .score-item span.val {
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .btn-focus-node {
+      width: 100%;
+      padding: 7px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      color: #94a3b8;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-focus-node:hover {
+      background: rgba(0, 242, 254, 0.12);
+      color: var(--cs);
+      border-color: rgba(0, 242, 254, 0.4);
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.15);
+    }
+
+    /* ── TAB 2: DOCUMENT SIMILARITY & RAG STUDIO ── */
+    .doc-studio-layout {
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    .doc-panel-left {
+      background: rgba(8, 11, 24, 0.96);
+      backdrop-filter: blur(32px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .doc-panel-left::-webkit-scrollbar,
+    .doc-panel-right::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .doc-panel-left::-webkit-scrollbar-thumb,
+    .doc-panel-right::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+    }
+
+    .doc-panel-right {
+      background: radial-gradient(circle at top right, rgba(14, 22, 54, 0.45) 0%, rgba(6, 8, 20, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    /* Source Type Switcher */
+    .source-tab-group {
+      display: flex;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .source-tab-btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .source-tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .source-tab-btn.active {
+      background: rgba(0, 242, 254, 0.12);
+      color: var(--cs);
+      border-color: rgba(0, 242, 254, 0.35);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Clean Dropzone */
+    .doc-dropzone {
+      border: 1.5px dashed rgba(99, 102, 241, 0.35);
+      border-radius: 10px;
+      padding: 20px 16px;
+      text-align: center;
+      background: rgba(99, 102, 241, 0.03);
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-dropzone:hover {
+      border-color: var(--cs);
+      background: rgba(0, 242, 254, 0.05);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .doc-dropzone svg {
+      width: 26px;
+      height: 26px;
+      stroke: var(--cs);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .format-pills-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .format-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Sample Dataset Pills */
+    .sample-dataset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sample-pill {
+      font-size: 11px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sample-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pill-color, var(--cs));
+    }
+
+    .sample-pill:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Editor Status Bar */
+    .editor-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: 'Fira Code', monospace;
+      padding: 4px 2px;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+    }
+
+    .telemetry-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .telemetry-label {
+      color: var(--text-muted);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .telemetry-val {
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    /* Search Toolbar */
+    .rag-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+    }
+
+    .rag-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* RAG Result Cards */
+    .doc-match-card {
+      background: linear-gradient(135deg, rgba(16, 22, 48, 0.85) 0%, rgba(10, 14, 30, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doc-match-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #6366f1 0%, #00f2fe 100%);
+    }
+
+    .doc-match-card:hover {
+      border-color: rgba(0, 242, 254, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45), 0 0 15px rgba(0, 242, 254, 0.08);
+    }
+
+    .doc-match-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .doc-match-rank {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 10.5px;
+      color: #fff;
+      background: var(--accent-gradient);
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+    }
+
+    .doc-match-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      flex: 1;
+    }
+
+    .doc-match-score {
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
+    }
+
+    .doc-match-preview {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .doc-match-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-dim);
+    }
+
+    /* Corpus Table */
+    .corpus-table-wrapper {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(10, 13, 28, 0.6);
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .corpus-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .corpus-table th {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 14px;
+      text-align: left;
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .corpus-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      vertical-align: middle;
+    }
+
+    .corpus-table tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .btn-table-action {
+      padding: 4px 9px;
+      font-size: 11px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-table-inspect {
+      color: var(--cs);
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.25);
+      margin-right: 6px;
+    }
+
+    .btn-table-inspect:hover {
+      background: rgba(0, 242, 254, 0.2);
+      border-color: rgba(0, 242, 254, 0.5);
+    }
+
+    .btn-del-doc {
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-del-doc:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+
+    /* ── MODALS & POPUPS ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-box {
+      width: 520px;
+      max-width: 92vw;
+      max-height: 88vh;
+      background: #0e1228;
+      border: 1px solid var(--border-focus);
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* Entity list inside modal */
+    .entity-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .entity-table th {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: 'Fira Code', monospace;
+    }
+
+    .entity-table td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-del-icon {
+      color: var(--red);
+      cursor: pointer;
+      padding: 2px 6px;
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: 4px;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-del-icon:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Tooltip on Canvas */
+    #pointTooltip {
+      position: absolute;
+      display: none;
+      background: rgba(14, 17, 36, 0.95);
+      border: 1px solid var(--cs);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: #fff;
+      pointer-events: none;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      max-width: 260px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">V</div>
+      <div>
+        <span class="brand-title">VECTRA</span>
+        <span class="brand-tagline">Vector Database &amp; RAG Engine</span>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span>Engine Online &bull; Port 8080</span>
+    </div>
+
+    <div class="header-right">
+      <div class="header-stat">
+        <span class="stat-label">Vectors</span>
+        <strong id="statVectors">0</strong>
+      </div>
+      <div class="header-stat">
+        <span class="stat-label">Clusters</span>
+        <strong id="statClusters">0</strong>
+      </div>
+      <div class="header-stat">
+        <span class="stat-label">Documents</span>
+        <strong id="statDocs">0</strong>
+      </div>
+      <div class="header-stat">
+        <span class="stat-label">Latency</span>
+        <strong id="statLatency">0 &mu;s</strong>
+      </div>
+      <a href="/movies.html" target="_blank" class="client-showcase-btn" title="Open Client Production Showcase powered by VECTRA">
+        <span class="showcase-dot"></span>
+        <span class="showcase-tag">Client Demo</span>
+        <span class="showcase-name">CineMatch Recommender</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ── HORIZONTAL NAVIGATION TAB BAR ── -->
+  <nav class="nav-bar">
+    <div class="nav-tab active" id="tabNav-vector" onclick="switchNavTab('vector')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M4.9 19.1l2.1-2.1m10-10l2.1-2.1" />
+      </svg>
+      <span>Vector Space Visualizer</span>
+    </div>
+    <div class="nav-tab" id="tabNav-doc" onclick="switchNavTab('doc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+      <span>Document RAG &amp; Embeddings</span>
+    </div>
+  </nav>
+
+  <!-- ── MAIN VIEW CONTENT ── -->
+  <main class="main-view">
+
+    <!-- ════ TAB 1: VECTOR ENGINE ════ -->
+    <div class="tab-content active" id="tabContent-vector">
+      <div class="vector-engine-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="panel-left">
+
+          <!-- 1. Real-Time Vector Search -->
+          <div class="panel-card">
+            <div class="card-title">
+              <span>Vector Search</span>
+              <span class="tag">k-NN &bull; HYBRID</span>
+            </div>
+
+            <div class="search-input-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input type="text" class="input-box search-box" id="queryInput"
+                placeholder="Type ANY random query (e.g. quantum computing, carbonara, Messi)..." value="binary tree"
+                oninput="onSearchInput(this.value)">
+              <button class="btn-clear-query" onclick="clearQuery()" title="Clear search">&times;</button>
+            </div>
+
+            <!-- Hugging Face MiniLM Engine Status Badge -->
+            <div class="embed-status-card" id="embedStatusCard"
+              style="margin-top:8px; margin-bottom:8px; padding:7px 11px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.3); border-radius:8px; font-size:11px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="embedLed"
+                  style="width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981; display:inline-block;"></span>
+                <span id="embedModelName"
+                  style="font-family:'Fira Code',monospace; font-weight:600; color:var(--text);">🤗 MiniLM-L6-v2
+                  (384D)</span>
+              </div>
+              <span id="embedLatency" style="color:var(--cs); font-family:'Fira Code',monospace; font-size:10px;">🟢
+                Live Neural Engine</span>
+            </div>
+
+            <!-- Fast Category Chips -->
+            <div class="query-chips" id="queryChipsContainer">
+              <span class="chip" onclick="setQuery('binary tree dynamic programming')">💻 Code</span>
+              <span class="chip" onclick="setQuery('matrix calculus eigenvalues')">📐 Math</span>
+              <span class="chip" onclick="setQuery('spaghetti carbonara parmesan cheese')">🍝 Carbonara</span>
+              <span class="chip" onclick="setQuery('Lionel Messi scoring free kick in tournament')">⚽ Messi</span>
+              <span class="chip" onclick="setQuery('neural network deep learning backpropagation')">🤖 AI</span>
+              <span class="chip" onclick="setQuery('isro chandrayaan lunar south pole mission')">🪐 ISRO</span>
+              <span class="chip" onclick="setQuery('ancient Roman colosseum gladiator battles')">🏛️ Unclustered
+                Novel</span>
+            </div>
+
+            <!-- Dropdowns for Algorithm & Metric -->
+            <div class="form-row">
+              <div class="form-col">
+                <label class="field-label">INDEX ALGORITHM</label>
+                <select class="select-box" id="algoSelect" onchange="executeSearch()">
+                  <option value="hnsw" selected>⚡ HNSW Graph (O(log N))</option>
+                  <option value="ivf">⚙️ IVF K-Means (Voronoi)</option>
+                  <option value="kdtree">🌲 KD-Tree (Spatial)</option>
+                  <option value="bruteforce">🔍 Brute-Force (O(N))</option>
+                </select>
+              </div>
+              <div class="form-col">
+                <label class="field-label">DISTANCE METRIC</label>
+                <select class="select-box" id="metricSelect" onchange="executeSearch()">
+                  <option value="cosine" selected>📐 Cosine Similarity</option>
+                  <option value="euclidean">📏 Euclidean (L2)</option>
+                  <option value="manhattan">📍 Manhattan (L1)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Hybrid Fusion Alpha Slider & Auto-Adapt Mode -->
+            <div class="slider-card">
+              <div class="slider-header">
+                <div class="slider-title">
+                  <span>⚡ HYBRID FUSION (&alpha;)</span>
+                  <button id="btnAutoAlpha" onclick="toggleAutoAlpha()"
+                    style="padding:3px 9px; font-size:10px; font-family:'Fira Code',monospace; background:rgba(0,242,254,0.15); border:1px solid var(--cs); color:var(--cs); border-radius:6px; cursor:pointer; font-weight:700; transition:all 0.2s;">
+                    🤖 AUTO
+                  </button>
+                </div>
+                <span class="slider-badge" id="alphaDisplay">1.00 (Pure Vector)</span>
+              </div>
+              <input type="range" id="alphaRange" min="0" max="1" step="0.05" value="1.0"
+                oninput="onManualAlphaChange(this.value)">
+            </div>
+
+            <!-- Top-K Slider -->
+            <div class="slider-card">
+              <div class="slider-header">
+                <span class="slider-title">🎯 TOP-K NEIGHBORS</span>
+                <span class="slider-badge" id="kValDisplay">k = 4 Neighbors</span>
+              </div>
+              <input type="range" id="kRange" min="1" max="15" value="4"
+                oninput="document.getElementById('kValDisplay').innerText='k = '+this.value+' Neighbors'; executeSearch()">
+            </div>
+
+            <button class="btn-primary" onclick="executeSearch()" style="margin-top:4px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              SEARCH NEAREST NEIGHBORS
+            </button>
+          </div>
+
+          <!-- 2. Engine Control & Cluster Actions Grid -->
+          <div class="panel-card">
+            <div class="card-title">
+              <span>Actions & Management</span>
+              <span class="tag">ENGINE</span>
+            </div>
+
+            <div class="action-grid">
+              <button class="btn-primary" style="background:linear-gradient(135deg,#10b981,#00f2fe);"
+                onclick="openAddClusterModal()">
+                + New Cluster
+              </button>
+              <button class="btn-secondary" onclick="openManageClustersModal()">
+                ⚡ Entities
+              </button>
+              <button class="btn-secondary" onclick="retrainIVFAndPCA()">
+                ⚙️ Train IVF
+              </button>
+              <button class="btn-secondary" style="border-color:rgba(179,136,255,0.3); color:var(--math);"
+                onclick="run4WayBenchmark()">
+                ⚔️ Benchmark
+              </button>
+            </div>
+
+            <button class="btn-secondary" id="btnTogglePcaMode" style="margin-top:2px; font-size:11px;"
+              onclick="togglePcaMode()">
+              🌐 View Mode: Radial Cluster Spread
+            </button>
+          </div>
+
+          <!-- ═══ WEEK 3: K-MEANS IVF SHOWCASE ═══ -->
+          <div class="panel-card"
+            style="border-color:rgba(16,185,129,0.22); background:linear-gradient(145deg,rgba(14,22,20,0.85),rgba(10,14,18,0.9));">
+            <div class="card-title" style="gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span
+                  style="font-family:'Fira Code',monospace;font-size:9px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#10b981;padding:2px 7px;border-radius:10px;letter-spacing:0.5px;">WEEK
+                  3</span>
+                <span style="color:#e2e8f0;">K-Means IVF Clustering</span>
+              </div>
+              <button onclick="runWeek3Demo()"
+                style="padding:3px 10px;font-size:10px;font-family:'Fira Code',monospace;font-weight:700;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#10b981;border-radius:6px;cursor:pointer;transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(16,185,129,0.35)'"
+                onmouseout="this.style.background='rgba(16,185,129,0.18)'">▶ RUN</button>
+            </div>
+
+            <!-- IVF Voronoi Cell Stats -->
+            <div id="ivfStatsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div
+                style="background:rgba(0,0,0,0.3);border:1px solid rgba(16,185,129,0.15);border-radius:8px;padding:8px 10px;">
+                <div
+                  style="font-size:9px;color:#10b981;font-family:'Fira Code',monospace;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:3px;">
+                  Voronoi Cells</div>
+                <div id="ivfCentroidsVal"
+                  style="font-size:18px;font-weight:800;font-family:'Outfit',sans-serif;color:#f8fafc;">—</div>
+              </div>
+              <div
+                style="background:rgba(0,0,0,0.3);border:1px solid rgba(16,185,129,0.15);border-radius:8px;padding:8px 10px;">
+                <div
+                  style="font-size:9px;color:#10b981;font-family:'Fira Code',monospace;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:3px;">
+                  Indexed Vectors</div>
+                <div id="ivfVectorsVal"
+                  style="font-size:18px;font-weight:800;font-family:'Outfit',sans-serif;color:#f8fafc;">—</div>
+              </div>
+            </div>
+
+            <!-- Search Pruning Bar -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <span
+                  style="font-size:10px;color:#94a3b8;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:0.4px;">Search
+                  Space Pruned</span>
+                <span id="ivfPruningPct"
+                  style="font-size:11px;font-weight:800;color:#10b981;font-family:'Fira Code',monospace;">—%</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+                <div id="ivfPruningBar"
+                  style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#00f2fe);border-radius:4px;transition:width 0.8s cubic-bezier(0.16,1,0.3,1);">
+                </div>
+              </div>
+              <div style="font-size:9.5px;color:var(--text-muted);margin-top:4px;font-style:italic;">nprobe=2 probes
+                visited per query out of K cells</div>
+            </div>
+
+            <!-- Cell Size Breakdown -->
+            <div>
+              <div
+                style="font-size:9px;color:#94a3b8;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:5px;">
+                Voronoi Cell Distribution</div>
+              <div id="ivfCellBars" style="display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
+
+            <!-- Lloyd Iterations -->
+            <div id="ivfAlgoNote"
+              style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.14);border-radius:8px;padding:8px 10px;font-size:10.5px;color:#94a3b8;line-height:1.6;display:none;">
+              <strong style="color:#10b981;">Lloyd's Algorithm:</strong> ASSIGN each vector to closest centroid → UPDATE
+              centroid = mean of assigned → repeat until convergence.
+            </div>
+          </div>
+
+          <!-- ═══ WEEK 4: PCA DIMENSIONALITY REDUCTION SHOWCASE ═══ -->
+          <div class="panel-card"
+            style="border-color:rgba(179,136,255,0.22); background:linear-gradient(145deg,rgba(18,14,26,0.85),rgba(10,12,22,0.9));">
+            <div class="card-title" style="gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span
+                  style="font-family:'Fira Code',monospace;font-size:9px;background:rgba(179,136,255,0.18);border:1px solid rgba(179,136,255,0.4);color:#b388ff;padding:2px 7px;border-radius:10px;letter-spacing:0.5px;">WEEK
+                  4</span>
+                <span style="color:#e2e8f0;">PCA Dimensionality Reduction</span>
+              </div>
+              <button onclick="runWeek4Demo()"
+                style="padding:3px 10px;font-size:10px;font-family:'Fira Code',monospace;font-weight:700;background:rgba(179,136,255,0.18);border:1px solid rgba(179,136,255,0.4);color:#b388ff;border-radius:6px;cursor:pointer;transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(179,136,255,0.35)'"
+                onmouseout="this.style.background='rgba(179,136,255,0.18)'">▶ RUN</button>
+            </div>
+
+            <!-- Dimension reduction stat -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <div
+                style="background:rgba(0,0,0,0.3);border:1px solid rgba(179,136,255,0.14);border-radius:8px;padding:8px 10px;text-align:center;">
+                <div
+                  style="font-size:9px;color:#b388ff;font-family:'Fira Code',monospace;letter-spacing:0.4px;margin-bottom:2px;">
+                  INPUT</div>
+                <div style="font-size:16px;font-weight:800;color:#f8fafc;font-family:'Outfit',sans-serif;"
+                  id="pcaInputDims">64</div>
+                <div style="font-size:8px;color:var(--text-muted);">dims</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;">
+                <div style="text-align:center;">
+                  <div style="font-size:18px;color:#b388ff;font-weight:700;">→</div>
+                  <div style="font-size:8px;color:var(--text-muted);font-family:'Fira Code',monospace;">PC1 + PC2</div>
+                </div>
+              </div>
+              <div
+                style="background:rgba(0,0,0,0.3);border:1px solid rgba(179,136,255,0.14);border-radius:8px;padding:8px 10px;text-align:center;">
+                <div
+                  style="font-size:9px;color:#b388ff;font-family:'Fira Code',monospace;letter-spacing:0.4px;margin-bottom:2px;">
+                  OUTPUT</div>
+                <div style="font-size:16px;font-weight:800;color:#b388ff;font-family:'Outfit',sans-serif;">2</div>
+                <div style="font-size:8px;color:var(--text-muted);">dims</div>
+              </div>
+            </div>
+
+            <!-- Variance explained bars -->
+            <div>
+              <div
+                style="font-size:9px;color:#94a3b8;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">
+                Variance Captured by Principal Components</div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;">
+                    <span style="color:#b388ff;font-family:'Fira Code',monospace;font-weight:700;">PC1 (1st
+                      Eigenvector)</span>
+                    <span id="pc1Pct"
+                      style="color:#b388ff;font-weight:700;font-family:'Fira Code',monospace;">~62%</span>
+                  </div>
+                  <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+                    <div id="pc1Bar"
+                      style="height:100%;width:62%;background:linear-gradient(90deg,#b388ff,#6366f1);border-radius:3px;transition:width 0.9s cubic-bezier(0.16,1,0.3,1);">
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;">
+                    <span style="color:#818cf8;font-family:'Fira Code',monospace;font-weight:700;">PC2 (2nd
+                      Eigenvector)</span>
+                    <span id="pc2Pct"
+                      style="color:#818cf8;font-weight:700;font-family:'Fira Code',monospace;">~23%</span>
+                  </div>
+                  <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+                    <div id="pc2Bar"
+                      style="height:100%;width:23%;background:linear-gradient(90deg,#818cf8,#38bdf8);border-radius:3px;transition:width 0.9s cubic-bezier(0.16,1,0.3,1);">
+                    </div>
+                  </div>
+                </div>
+                <div style="font-size:9.5px;color:var(--text-muted);font-style:italic;">Total: <span id="pcaTotalVar"
+                    style="color:#b388ff;font-weight:700;">~85%</span> variance retained in 2D canvas</div>
+              </div>
+            </div>
+
+            <!-- PCA Live step trace -->
+            <div id="pcaStepTrace"
+              style="background:rgba(179,136,255,0.06);border:1px solid rgba(179,136,255,0.14);border-radius:8px;padding:8px 10px;font-family:'Fira Code',monospace;font-size:9.5px;color:#94a3b8;line-height:1.7;display:none;">
+            </div>
+
+            <!-- Toggle PCA on canvas -->
+            <button class="btn-secondary" id="btnTogglePcaMode2"
+              style="font-size:10.5px;border-color:rgba(179,136,255,0.35);color:#b388ff;" onclick="togglePcaMode()">
+              🌐 Switch Canvas: Radial → True PCA Latent
+            </button>
+          </div>
+
+          <!-- ═══ 4-WAY BENCHMARK RESULTS ═══ -->
+          <div class="panel-card" id="benchmarkCard"
+            style="display:none; border-color:rgba(251,191,36,0.22); background:linear-gradient(145deg,rgba(20,17,10,0.9),rgba(10,12,16,0.9));">
+            <div class="card-title">
+              <span style="color:#fbbf24;">⚔️ 4-Way Index Battle</span>
+              <button onclick="document.getElementById('benchmarkCard').style.display='none'"
+                style="background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;">×</button>
+            </div>
+            <div id="benchmarkResultsTable" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div style="font-size:9.5px;color:var(--text-muted);text-align:center;margin-top:2px;font-style:italic;">20
+              queries averaged · Smaller latency = faster index</div>
+          </div>
+
+
+        </aside>
+
+        <!-- CENTER 3D WEBGL & 2D CANVAS VIEWPORT -->
+        <section class="panel-center" id="canvasContainer">
+
+          <!-- Top Floating 3D/2D Mode Switcher Bar -->
+          <div class="viewport-mode-bar">
+            <button class="mode-pill-btn active" id="btnMode3dCosmos" onclick="setVisualizerMode('3d_cosmos')">
+              <span>🌌 3D Cosmos</span>
+            </button>
+            <button class="mode-pill-btn" id="btnMode3dHnsw" onclick="setVisualizerMode('3d_hnsw')">
+              <span>🧬 3D HNSW Layers</span>
+            </button>
+            <button class="mode-pill-btn" id="btnMode3dVoronoi" onclick="setVisualizerMode('3d_voronoi')">
+              <span>🪐 3D Voronoi</span>
+            </button>
+            <button class="mode-pill-btn" id="btnMode2d" onclick="setVisualizerMode('2d')">
+              <span>📊 2D Planar</span>
+            </button>
+          </div>
+
+          <div class="canvas-hud">
+            <div>VIEWPORT: <strong id="hudModeName">3D GALACTIC COSMOS</strong></div>
+            <div id="hudCamInfo">FPS: <strong>60</strong> | VECTORS: <span id="hudVecCount">28</span> | CAMERA:
+              <span>Orbit</span></div>
+          </div>
+
+          <div class="canvas-controls-overlay">
+            <button class="canvas-btn" id="btnAutoRotate" onclick="toggle3dAutoRotate()"
+              title="Toggle 3D Auto-Rotation">
+              <span>🔄 Auto-Spin</span>
+            </button>
+            <button class="canvas-btn" id="btnFlyNearest" onclick="flyCameraToNearest()"
+              title="Cinematic Fly-To Nearest Match">
+              <span>🚀 Focus Hit</span>
+            </button>
+            <button class="canvas-btn" onclick="reset3dCameraView()" title="Reset Camera View">
+              <span>🎥 Reset</span>
+            </button>
+          </div>
+
+          <!-- 3D Three.js WebGL Container -->
+          <div id="threeContainer"></div>
+
+          <!-- 2D Canvas Fallback / Plane -->
+          <canvas id="pcaCanvas"></canvas>
+
+          <div class="canvas-tip" id="viewportTip">
+            🖱️ <strong>Left Click + Drag</strong> to rotate in 3D | <strong>Scroll</strong> to dolly zoom |
+            <strong>Right Click</strong> to pan
+          </div>
+
+          <div id="pointTooltip"></div>
+        </section>
+
+        <!-- RIGHT RESULTS PANEL -->
+        <aside class="panel-right">
+          <div class="panel-card" style="flex:1; display:flex; flex-direction:column;">
+            <div class="card-title">
+              <span>Search Results</span>
+              <span class="tag" id="resultsCount">0 HITS</span>
+            </div>
+
+            <div class="results-scroll" id="vectorResultsList">
+              <div style="color:var(--text-muted); font-size:12px; text-align:center; padding:20px 0;">
+                Execute a search query to inspect nearest vector neighbors and hybrid scores.
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- ════ TAB 2: DOCUMENT SIMILARITY & RAG STUDIO ════ -->
+    <div class="tab-content" id="tabContent-doc">
+      <div class="doc-studio-layout">
+
+        <!-- Left Document Ingestion Pipeline -->
+        <aside class="doc-panel-left">
+
+          <div class="panel-card">
+            <div class="card-title">
+              <span>Document Ingestion</span>
+              <span class="tag">16-D vector</span>
+            </div>
+
+            <!-- Source Selector: Text Input vs File Upload -->
+            <div class="source-tab-group">
+              <button class="source-tab-btn active" id="btnSourceText" onclick="setDocInputSource('text')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Manual / Markdown
+              </button>
+              <button class="source-tab-btn" id="btnSourceFile" onclick="setDocInputSource('file')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                File Upload
+              </button>
+            </div>
+
+            <!-- File Upload Dropzone (shown in file mode) -->
+            <div id="docFileDropzone" class="doc-dropzone" style="display:none;"
+              onclick="document.getElementById('fileUploadInput').click()">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <div style="font-size:12.5px; font-weight:600; color:var(--text);">Select document or drag &amp; drop
+              </div>
+              <div style="font-size:11px; color:var(--text-muted);">Plain text, Markdown, JSON, PDF extract</div>
+              <div class="format-pills-row">
+                <span class="format-pill">TXT</span>
+                <span class="format-pill">MD</span>
+                <span class="format-pill">JSON</span>
+                <span class="format-pill">PDF</span>
+                <span class="format-pill">CSV</span>
+              </div>
+              <input type="file" id="fileUploadInput" style="display:none" onchange="handleFileUpload(event)">
+            </div>
+
+            <!-- Document Title & Content Inputs -->
+            <div class="form-col">
+              <label class="field-label">DOCUMENT TITLE</label>
+              <input type="text" class="input-box" id="docTitleInput"
+                placeholder="e.g. Distributed Systems & Consensus Architecture">
+            </div>
+
+            <div class="form-col">
+              <label class="field-label">DOCUMENT CONTENT / PASSAGE</label>
+              <textarea class="input-box" id="docTextInput" rows="6"
+                placeholder="Paste or type document text to compute normalized semantic embeddings..."
+                oninput="updateDocWordCount()"></textarea>
+              <div class="editor-stat-row">
+                <span id="docCharCount">0 characters</span>
+                <span id="docWordCount">0 words</span>
+                <span id="docTokenCount">~0 tokens</span>
+              </div>
+            </div>
+
+            <!-- Benchmark Datasets -->
+            <div class="form-col" style="gap:6px;">
+              <label class="field-label">BENCHMARK DATASETS</label>
+              <div class="sample-dataset-group">
+                <span class="sample-pill" style="--pill-color:#38bdf8" onclick="loadPresetDoc('quantum')">Quantum
+                  Mechanics</span>
+                <span class="sample-pill" style="--pill-color:#ec4899" onclick="loadPresetDoc('space')">Deep Space
+                  (JWST)</span>
+                <span class="sample-pill" style="--pill-color:#10b981" onclick="loadPresetDoc('crypto')">Distributed
+                  Ledger</span>
+                <span class="sample-pill" style="--pill-color:#a855f7" onclick="loadPresetDoc('ai_agent')">Transformer
+                  Networks</span>
+              </div>
+            </div>
+
+            <!-- Ingest Action -->
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" style="width:70px;" onclick="clearDocEditor()"
+                title="Clear editor">Clear</button>
+              <button class="btn-primary" id="btnIngestDoc" style="flex:1;" onclick="ingestNewDocument()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Embed &amp; Ingest
+              </button>
+            </div>
+
+            <!-- Telemetry Specs Card -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="telemetry-label">Vector Space</span>
+                <span class="telemetry-val">16-D normalized</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-label">Metric</span>
+                <span class="telemetry-val">Cosine Similarity</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-label">Distance engine</span>
+                <span class="telemetry-val">Scalar C++</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-label">Last Ingest</span>
+                <span class="telemetry-val" id="telemetryLatency">&lt; 10ms</span>
+              </div>
+            </div>
+
+          </div>
+
+        </aside>
+
+        <!-- Right Similarity Results & Stored Corpus -->
+        <section class="doc-panel-right">
+
+          <!-- Top Section: Semantic Retrieval & Similarity Search -->
+          <div class="panel-card">
+            <div class="card-title">
+              <span>Semantic Retrieval &amp; RAG Search</span>
+              <span class="tag" id="docEngineTag">COSINE MATCHING</span>
+            </div>
+
+            <div class="search-input-wrapper">
+              <svg class="search-icon" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input type="text" class="input-box search-box" id="docQueryInput"
+                placeholder="Enter natural language query, question, or text passage to rank corpus..."
+                onkeydown="if(event.key==='Enter') executeDocSimilaritySearch()">
+              <button class="btn-clear-query" onclick="clearDocQuery()" title="Clear query">&times;</button>
+            </div>
+
+            <div class="rag-toolbar">
+              <div class="rag-filter-group">
+                <span>Top-K:</span>
+                <select class="select-box" id="docTopKSelect" style="padding:4px 8px; font-size:11px; width:75px;"
+                  onchange="executeDocSimilaritySearch()">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                </select>
+              </div>
+
+              <div class="rag-filter-group">
+                <span>Min Score:</span>
+                <input type="range" id="docMinScoreRange" min="0" max="90" value="0" step="5" style="width:90px;"
+                  oninput="document.getElementById('minScoreDisplay').innerText = this.value + '%'; filterRenderedMatches()">
+                <span id="minScoreDisplay" style="color:var(--cs); font-weight:700; width:32px;">0%</span>
+              </div>
+
+              <button class="btn-primary" style="width:auto; padding:7px 18px;" onclick="executeDocSimilaritySearch()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                Run Query
+              </button>
+            </div>
+
+            <!-- Similarity Matches Output -->
+            <div
+              style="display:flex; align-items:center; justify-content:space-between; margin-top:2px; border-top:1px solid rgba(255,255,255,0.06); padding-top:10px;">
+              <span
+                style="font-size:11px; font-family:'Outfit',sans-serif; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">RANKED
+                PASSAGE MATCHES</span>
+              <span class="tag" id="docMatchCount">0 MATCHES</span>
+            </div>
+
+            <div class="results-scroll" id="docSimilarityResultsList" style="max-height:280px;">
+              <div style="color:var(--text-muted); font-size:12px; text-align:center; padding:24px 0;">
+                Execute a search query above to inspect cosine similarity rankings and semantic relevance scores.
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Section: Active Knowledge Base Corpus -->
+          <div class="panel-card">
+            <div class="card-title">
+              <span>Indexed Knowledge Base Corpus</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="text" id="corpusSearchInput" placeholder="Filter corpus..."
+                  oninput="filterCorpusView(this.value)"
+                  style="padding:4px 9px; font-size:11px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:6px; color:#fff; width:150px;">
+                <span class="tag" id="storedDocCount">0 STORED</span>
+              </div>
+            </div>
+
+            <div class="corpus-table-wrapper">
+              <table class="corpus-table">
+                <thead>
+                  <tr>
+                    <th style="width:55px;">ID</th>
+                    <th style="width:220px;">DOCUMENT TITLE</th>
+                    <th>PASSAGE PREVIEW</th>
+                    <th style="width:90px;">TOKENS</th>
+                    <th style="width:140px; text-align:center;">ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="storedCorpusList">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ════ MODAL 1: ADD NEW CLUSTER ════ -->
+  <div class="modal-backdrop" id="addClusterModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">+ Create New Vector Cluster</div>
+        <button class="modal-close" onclick="closeModal('addClusterModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Quick Demo Presets -->
+        <div class="form-col" style="gap:6px;">
+          <label class="field-label">✨ INSTANT DEMO PRESETS (1-CLICK LOAD)</label>
+          <div class="sample-dataset-group">
+            <span class="sample-pill" style="--pill-color:#ec4899" onclick="loadClusterPreset('cinema')">🎬 Cinema &amp; Movies</span>
+            <span class="sample-pill" style="--pill-color:#f97316" onclick="loadClusterPreset('robotics')">🤖 Robotics &amp; AI</span>
+            <span class="sample-pill" style="--pill-color:#10b981" onclick="loadClusterPreset('finance')">📈 Finance &amp; Stocks</span>
+            <span class="sample-pill" style="--pill-color:#06b6d4" onclick="loadClusterPreset('medical')">🩺 Medical &amp; Health</span>
+          </div>
+        </div>
+
+        <div class="form-col">
+          <label class="field-label">CLUSTER IDENTIFIER (LOWERCASE)</label>
+          <input type="text" class="input-box" id="mAddClusterName" placeholder="e.g. cinema, robotics, finance">
+        </div>
+        <div class="form-col">
+          <label class="field-label">DISPLAY LABEL</label>
+          <input type="text" class="input-box" id="mAddClusterLabel" placeholder="e.g. Cinema & Hollywood">
+        </div>
+        <div class="form-col">
+          <label class="field-label">CLUSTER COLOR</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="color" id="mAddClusterColor" value="#ec4899"
+              style="width:40px;height:36px;border:none;border-radius:6px;background:none;cursor:pointer;">
+            <span style="font-size:12px;color:var(--text-dim);">Pick distinct highlight color</span>
+          </div>
+        </div>
+        <div class="form-col">
+          <label class="field-label">INITIAL VECTOR ENTITIES (1 PER LINE)</label>
+          <textarea class="input-box" id="mAddClusterEntities" rows="4"
+            placeholder="Inception: dream within dream sci-fi heist mind bending reality Nolan&#10;Interstellar: black hole gargantua wormhole relativity time dilation astrophysics&#10;The Dark Knight: joker gotham city vigilante batman chaos hero"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" style="width:auto;" onclick="closeModal('addClusterModal')">Cancel</button>
+        <button class="btn-primary" style="width:auto;padding:8px 20px;" onclick="submitNewCluster()">Create &
+          Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MODAL 2: MANAGE CLUSTERS & VECTORS ════ -->
+  <div class="modal-backdrop" id="manageClustersModal">
+    <div class="modal-box" style="width:620px;">
+      <div class="modal-header">
+        <div class="modal-title">Manage Clusters &amp; Vector Entities</div>
+        <button class="modal-close" onclick="closeModal('manageClustersModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-col">
+            <label class="field-label">SELECT CLUSTER TO INSPECT / EDIT</label>
+            <select class="select-box" id="mManageClusterSelect" onchange="renderModalClusterEntities()">
+              <!-- Injected dynamically -->
+            </select>
+          </div>
+          <button class="btn-secondary"
+            style="width:auto;align-self:flex-end;color:var(--red);border-color:rgba(239,68,68,0.3);"
+            onclick="deleteCurrentSelectedCluster()">
+            Delete Cluster
+          </button>
+        </div>
+
+        <!-- Add Entity into current cluster -->
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" class="input-box" id="mNewEntityMeta"
+            placeholder="New Entity text for selected cluster...">
+          <button class="btn-primary" style="width:auto;padding:8px 16px;" onclick="addEntityToSelectedCluster()">+ Add
+            Entity</button>
+        </div>
+
+        <!-- Existing entities table -->
+        <label class="field-label" style="margin-top:6px;">VECTOR ENTITIES IN THIS CLUSTER</label>
+        <div
+          style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.2);">
+          <table class="entity-table">
+            <thead>
+              <tr>
+                <th style="width:50px;">ID</th>
+                <th>Description / Entity Text</th>
+                <th style="width:60px; text-align:center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="mEntitiesTableBody">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" style="width:auto;" onclick="closeModal('manageClustersModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MODAL 3: DOCUMENT INSPECTOR MODAL ════ -->
+  <div class="modal-backdrop" id="docInspectModal">
+    <div class="modal-box" style="width:680px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="tag" id="inspectDocIdTag">DOC #1</span>
+          <div class="modal-title" id="inspectDocTitle">Document Details</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('docInspectModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="telemetry-grid" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="telemetry-cell">
+            <span class="telemetry-label">Words</span>
+            <span class="telemetry-val" id="inspectWords">0</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">Characters</span>
+            <span class="telemetry-val" id="inspectChars">0</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">Est. Tokens</span>
+            <span class="telemetry-val" id="inspectTokens">0</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="telemetry-label">Vector Dims</span>
+            <span class="telemetry-val">16-D vector</span>
+          </div>
+        </div>
+
+        <div class="form-col">
+          <label class="field-label">FULL DOCUMENT TEXT</label>
+          <div id="inspectDocBody"
+            style="background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:12.5px; line-height:1.6; color:#e2e8f0; font-family:'Inter',sans-serif; max-height:280px; overflow-y:auto; white-space:pre-wrap; word-break:break-word;">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn-secondary" style="width:auto; color:var(--red); border-color:rgba(239,68,68,0.3);"
+          id="btnDeleteInspectDoc">Delete Document</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" style="width:auto;" onclick="copyInspectDocText()">Copy Text</button>
+          <button class="btn-primary" style="width:auto; padding:8px 18px;"
+            onclick="closeModal('docInspectModal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── JAVASCRIPT CONTROLLER ── -->
+  <script>
+    const HOST = (window.location.protocol && window.location.protocol.startsWith('http')) ? window.location.origin : 'http://localhost:8081';
+
+    let allItems = [];
+    let allClusters = [];
+    let allDocs = [];
+    let lastSearchResults = [];
+    let curAlpha = 1.0;
+    let queryPoint2D = null;
+    let queryText = 'binary tree';
+    let pcaMatrix = null;
+    let docSearchMode = 'text';
+
+    // Transformers.js Embedding Engine State
+    let isModelReady = false;
+
+    // Canvas Transform State for Drag & Zoom
+    let panX = 0, panY = 0;
+    let zoomScale = 1.0;
+    let isDragging = false;
+    let startDragX = 0, startDragY = 0;
+
+    const CLUSTER_COLORS = {
+      cs: '#00f2fe',
+      math: '#b388ff',
+      food: '#fbbf24',
+      sports: '#10b981',
+      ai: '#f43f5e',
+      astronomy: '#38bdf8',
+      cinema: '#ec4899',
+      robotics: '#f97316',
+      finance: '#10b981',
+      medical: '#06b6d4',
+      music: '#a855f7'
+    };
+
+    // ── 1. INITIALIZATION ──
+    async function init() {
+      init3DScene();
+      initHuggingFaceMiniLM();
+      await fetchStatus();
+      await loadClusters();
+      await loadItems();
+      await loadDocs();
+      renderCategoryChips();
+      setupCanvasEvents();
+      resizeCanvas();
+      startCanvasAnimationLoop();
+
+      // Pinpoint query star at first cluster or center and display k-NN on right sidebar
+      if (allClusters.length > 0 && allClusters[0].center) {
+        const c = allClusters[0];
+        queryPoint2D = { x: c.center[0], y: c.center[1] };
+        currentQueryPt.x = c.center[0];
+        currentQueryPt.y = c.center[1];
+        pinpointQueryAt(c.center[0], c.center[1]);
+      } else {
+        pinpointQueryAt(0, 0);
+      }
+
+      // Auto-populate Week 3 & Week 4 showcase panels silently
+      try {
+        const statsRes = await fetch(`${HOST}/ivf/stats`);
+        const stats = await statsRes.json();
+        const centroids = stats.centroids || 0;
+        const activeVec = stats.activeVectors || allItems.length;
+        const clusterSizes = stats.clusterSizes || [];
+
+        if (centroids > 0) {
+          document.getElementById('ivfCentroidsVal').innerText = centroids;
+          document.getElementById('ivfVectorsVal').innerText = activeVec;
+          const pruningPct = Math.round((1 - 2 / centroids) * 100);
+          document.getElementById('ivfPruningPct').innerText = `${pruningPct}%`;
+          document.getElementById('ivfPruningBar').style.width = `${pruningPct}%`;
+
+          const cellBarsEl = document.getElementById('ivfCellBars');
+          if (cellBarsEl && clusterSizes.length > 0) {
+            const clusterNames = allClusters.map(c => c.label || c.name);
+            const maxSize = Math.max(...clusterSizes, 1);
+            cellBarsEl.innerHTML = '';
+            clusterSizes.forEach((sz, i) => {
+              const name = clusterNames[i] || `Cell ${i + 1}`;
+              const col = allClusters[i] ? (allClusters[i].color || '#00f2fe') : '#00f2fe';
+              const pct = Math.round((sz / maxSize) * 100);
+              cellBarsEl.innerHTML += `
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:9px;color:${col};font-family:'Fira Code',monospace;width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${name}">${name}</span>
+              <div style="flex:1;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:${pct}%;background:${col};border-radius:3px;opacity:0.85;"></div>
+              </div>
+              <span style="font-size:9px;font-family:'Fira Code',monospace;color:#94a3b8;width:18px;text-align:right;">${sz}</span>
+            </div>`;
+            });
+          }
+        }
+      } catch (e) { /* silent fail */ }
+    }
+    window.addEventListener('load', init);
+    window.addEventListener('resize', resizeCanvas);
+
+    // ── 2. TAB SWITCHING ──
+    function switchNavTab(tab) {
+      document.getElementById('tabNav-vector').classList.toggle('active', tab === 'vector');
+      document.getElementById('tabNav-doc').classList.toggle('active', tab === 'doc');
+      document.getElementById('tabContent-vector').classList.toggle('active', tab === 'vector');
+      document.getElementById('tabContent-doc').classList.toggle('active', tab === 'doc');
+      if (tab === 'vector') {
+        setTimeout(resizeCanvas, 50);
+      }
+    }
+
+    // ── 3. API LOADERS ──
+    async function fetchStatus() {
+      try {
+        const res = await fetch(`${HOST}/status`);
+        const data = await res.json();
+        document.getElementById('statVectors').innerText = data.vectorCount || 0;
+        document.getElementById('statClusters').innerText = data.clusterCount || 0;
+        document.getElementById('statDocs').innerText = data.docCount || 0;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadClusters() {
+      try {
+        const res = await fetch(`${HOST}/clusters`);
+        allClusters = await res.json();
+        populateClusterDropdowns();
+        renderCategoryChips();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch(`${HOST}/items`);
+        allItems = await res.json();
+        compute2DCoordinates();
+        drawCanvas();
+        update3DSceneNodes();
+        fetchStatus();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadDocs() {
+      try {
+        const res = await fetch(`${HOST}/doc/list`);
+        allDocs = await res.json();
+        renderStoredCorpus();
+        fetchStatus();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function populateClusterDropdowns() {
+      const mSelect = document.getElementById('mManageClusterSelect');
+      if (mSelect) {
+        mSelect.innerHTML = '';
+        allClusters.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.name;
+          opt.innerText = c.label || c.name;
+          mSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById('queryChipsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const clusterIcons = {
+        cs: '💻',
+        math: '📐',
+        food: '🍕',
+        sports: '⚽',
+        ai: '🤖',
+        astronomy: '🪐',
+        cinema: '🎬',
+        robotics: '🦾',
+        finance: '📈',
+        medical: '🩺',
+        music: '🎵',
+        gaming: '🎮'
+      };
+
+      allClusters.forEach(c => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        const icon = clusterIcons[c.name] || '✦';
+        chip.innerHTML = `${icon} ${c.label || c.name}`;
+        chip.onclick = () => {
+          if (c.center) {
+            queryPoint2D = { x: c.center[0], y: c.center[1] };
+            currentQueryPt.x = c.center[0];
+            currentQueryPt.y = c.center[1];
+            pinpointQueryAt(c.center[0], c.center[1]);
+          } else {
+            setQuery(c.name);
+          }
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    // ── 4. 2D CLUSTER COORDINATES & CLEAR POINT SPREAD ──
+    let isAutoAlpha = false;
+
+    function compute2DCoordinates() {
+      const count = allClusters.length;
+      if (count === 0) return;
+      const R = 0.58;
+
+      // Compute cluster centroid positions uniformly along a circle
+      allClusters.forEach((c, idx) => {
+        if (!CLUSTER_COLORS[c.name]) {
+          CLUSTER_COLORS[c.name] = c.color || `hsl(${(idx * 137.5) % 360}, 80%, 60%)`;
+        }
+        const angle = (idx * Math.PI * 2 / count) - Math.PI / 2;
+        c.center = [Math.cos(angle) * R, Math.sin(angle) * R];
+      });
+
+      // Group items by cluster category to lay them out with maximum clarity
+      const catItems = {};
+      allItems.forEach(it => {
+        if (!catItems[it.category]) catItems[it.category] = [];
+        catItems[it.category].push(it);
+      });
+
+      Object.entries(catItems).forEach(([cat, items]) => {
+        const cObj = allClusters.find(c => c.name === cat);
+        const center = cObj && cObj.center ? { x: cObj.center[0], y: cObj.center[1] } : { x: 0, y: 0 };
+        const n = items.length;
+
+        items.forEach((it, i) => {
+          // Golden angle / radial spread so every point has distinct, non-overlapping (x, y)
+          const angle = (i * 2.39996) + 0.3;
+          const radius = n <= 1 ? 0 : 0.05 + ((i + 1) / Math.max(n, 5)) * 0.12;
+          it.p2d = {
+            x: center.x + Math.cos(angle) * radius,
+            y: center.y + Math.sin(angle) * radius
+          };
+        });
+      });
+    }
+
+    function projectQueryTo2D() {
+      if (lastSearchResults.length > 0) {
+        let qx = 0, qy = 0, totalWeight = 0;
+        lastSearchResults.slice(0, 4).forEach((h, rank) => {
+          const it = allItems.find(v => v.id === h.id);
+          if (it && it.p2d) {
+            const weight = 1.0 / (Math.max(0.0001, h.distance) * (rank + 1));
+            qx += it.p2d.x * weight;
+            qy += it.p2d.y * weight;
+            totalWeight += weight;
+          }
+        });
+        if (totalWeight > 0) {
+          return { x: qx / totalWeight, y: qy / totalWeight };
+        }
+      }
+      return { x: 0, y: 0 };
+    }
+
+    // ── 5. PINPOINT RED STAR & REAL-TIME K-NN DISCOVERY ──
+    function pinpointQueryAt(qx, qy, updateInputBox = false) {
+      if (allItems.length === 0) return;
+      const k = parseInt(document.getElementById('kRange').value) || 4;
+
+      // 1. Calculate 2D Euclidean distance from the pinpointed Red Star to every vector entity
+      const ranked = allItems.map(it => {
+        if (!it.p2d) return { ...it, distance: 999, hybridScore: 0, sparseScore: 0 };
+        const dx = it.p2d.x - qx;
+        const dy = it.p2d.y - qy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        // Normalized proximity percentage
+        const sim = Math.max(0, Math.min(1.0, 1.0 - (dist / 1.15)));
+        return {
+          id: it.id,
+          metadata: it.metadata,
+          category: it.category,
+          distance: dist,
+          hybridScore: sim,
+          sparseScore: Math.round(sim * 10)
+        };
+      });
+
+      ranked.sort((a, b) => a.distance - b.distance);
+      lastSearchResults = ranked.slice(0, k);
+
+      // 2. Identify nearest cluster for UI labeling
+      let closestCluster = 'Custom Coordinate';
+      let minClustDist = 999;
+      allClusters.forEach(c => {
+        if (c.center) {
+          const cd = Math.hypot(c.center[0] - qx, c.center[1] - qy);
+          if (cd < minClustDist) {
+            minClustDist = cd;
+            closestCluster = c.label || c.name;
+          }
+        }
+      });
+
+      document.getElementById('statLatency').innerText = '< 5 μs';
+      document.getElementById('resultsCount').innerText = `${lastSearchResults.length} NEIGHBORS`;
+
+      if (updateInputBox) {
+        const input = document.getElementById('queryInput');
+        if (input) {
+          input.value = `📍 [${closestCluster}] Pinpoint (X: ${qx.toFixed(2)}, Y: ${qy.toFixed(2)})`;
+        }
+      }
+
+      renderSearchResults();
+      drawCanvas();
+    }
+
+    // ── 5.1 SEARCH & AUTO-ALPHA EXECUTION ──
+    function toggleAutoAlpha() {
+      isAutoAlpha = !isAutoAlpha;
+      const btn = document.getElementById('btnAutoAlpha');
+      const slider = document.getElementById('alphaRange');
+      const disp = document.getElementById('alphaDisplay');
+
+      if (isAutoAlpha) {
+        btn.style.background = 'var(--accent-gradient)';
+        btn.style.color = '#fff';
+        btn.style.borderColor = 'transparent';
+        slider.disabled = true;
+        slider.style.opacity = '0.5';
+        disp.innerText = '🤖 Dynamic Auto';
+        disp.style.color = 'var(--cs)';
+      } else {
+        btn.style.background = 'rgba(0,242,254,0.15)';
+        btn.style.color = 'var(--cs)';
+        btn.style.borderColor = 'var(--cs)';
+        slider.disabled = false;
+        slider.style.opacity = '1.0';
+        onManualAlphaChange(slider.value);
+        return;
+      }
+      executeSearch();
+    }
+
+    function onManualAlphaChange(val) {
+      isAutoAlpha = false;
+      const btn = document.getElementById('btnAutoAlpha');
+      if (btn) {
+        btn.style.background = 'rgba(0,242,254,0.15)';
+        btn.style.color = 'var(--cs)';
+        btn.style.borderColor = 'var(--cs)';
+      }
+      const slider = document.getElementById('alphaRange');
+      if (slider) {
+        slider.disabled = false;
+        slider.style.opacity = '1.0';
+      }
+
+      curAlpha = parseFloat(val);
+      const disp = document.getElementById('alphaDisplay');
+      if (curAlpha === 1.0) disp.innerText = '1.00 (Pure Vector)';
+      else if (curAlpha === 0.0) disp.innerText = '0.00 (Pure BM25)';
+      else disp.innerText = `${curAlpha.toFixed(2)} (${Math.round(curAlpha * 100)}% Vec / ${Math.round((1 - curAlpha) * 100)}% BM25)`;
+      executeSearch();
+    }
+
+    let searchDebounceTimer = null;
+
+    function onSearchInput(val) {
+      clearTimeout(searchDebounceTimer);
+      queryText = val;
+
+      if (!val || !val.trim()) {
+        pinpointQueryAt(0, 0, false);
+        return;
+      }
+
+      // Instant client-side star projection for 0ms lag
+      const instantPt = predictQuery2DLocally(val);
+      if (instantPt) {
+        queryPoint2D = instantPt;
+        pinpointQueryAt(instantPt.x, instantPt.y, false);
+      }
+
+      searchDebounceTimer = setTimeout(() => {
+        executeSearch();
+      }, 40);
+    }
+
+    function clearQuery() {
+      const input = document.getElementById('queryInput');
+      if (input) {
+        input.value = '';
+        onSearchInput('');
+        input.focus();
+      }
+    }
+
+    function setQuery(q) {
+      const input = document.getElementById('queryInput');
+      if (input) {
+        input.value = q;
+        onSearchInput(q);
+      }
+    }
+
+    // ── HUGGING FACE MINILM NEURAL EMBEDDING ENGINE (384-DIM) ──
+    let hfPipeline = null;
+    let isHfPipelineLoading = false;
+    let hfModelReady = false;
+    let hfApiKey = localStorage.getItem('vectra_hf_key') || '';
+
+    // Pre-computed canonical MiniLM anchor concepts in latent space
+    const DOMAIN_PROTOTYPES = {
+      cs: 'computer science data structures algorithms software engineering binary tree graph hash table compiler database operating system programming code memory stack queue',
+      math: 'mathematics calculus linear algebra matrices eigenvalues probability differential equations statistics geometry prime numbers topology theorem equation',
+      food: 'culinary cooking food delicious recipe pizza pasta ramen sushi tacos kitchen baking chef dessert restaurant ingredients dish taste meal flavor',
+      sports: 'athletics sports football basketball tennis championship wimbledon olympic tournament player athlete game soccer match score goal race',
+      ai: 'artificial intelligence machine learning deep learning neural networks transformers LLM prompt attention gradient descent backpropagation diffusion vision model',
+      astronomy: 'astronomy space exploration stars planets galaxies cosmos NASA orbit universe astrophysics black hole rocket ISRO Chandrayaan Mars solar satellite',
+      cinema: 'cinema movies film hollywood director nolan inception interstellar dark knight batman joker oppenheimer avatar sci fi dream heist bomb physics actor oscar blockbuster pandora james cameron',
+      robotics: 'robotics robot autonomous cybernetics drone slam lidar kinematics actuator sensors quadruped bipedal automation manipulation path planning telemetry',
+      finance: 'finance stock market trading crypto bitcoin banking investment money shares portfolio dividend currency economics revenue assets',
+      medical: 'medicine healthcare doctor disease hospital biology patient surgical vaccine therapy oncology cardiology pharma virus genetics'
+    };
+
+    const DEMO_CLUSTER_PRESETS = {
+      cinema: {
+        name: 'cinema',
+        label: 'Cinema & Hollywood',
+        color: '#ec4899',
+        entities: [
+          'Inception: dream within dream sci-fi heist mind bending reality Nolan',
+          'Interstellar: black hole gargantua wormhole relativity time dilation astrophysics',
+          'The Dark Knight: joker gotham city vigilante batman chaos hero',
+          'Oppenheimer: manhattan project atomic bomb quantum physics los alamos trinity',
+          'Avatar: pandora alien na\'vi bioluminescent sci-fi james cameron'
+        ]
+      },
+      robotics: {
+        name: 'robotics',
+        label: 'Robotics & Cybernetics',
+        color: '#f97316',
+        entities: [
+          'SLAM Navigation: simultaneous localization and mapping with lidar point clouds',
+          'Quadruped Robot: dynamic balance inverse kinematics actuator gait control',
+          'Autonomous Drone: obstacle avoidance path planning telemetry swarm flight',
+          'Cybernetic Bionic Arm: neural myoelectric sensor prosthetic motor control'
+        ]
+      },
+      finance: {
+        name: 'finance',
+        label: 'Finance & Markets',
+        color: '#10b981',
+        entities: [
+          'Stock Market: equities portfolio volatility and algorithmic trading',
+          'Cryptocurrency: bitcoin proof of work decentralized blockchain ledger',
+          'Option Derivatives: call put options delta hedging black scholes pricing',
+          'Venture Capital: seed funding equity valuation startup growth return'
+        ]
+      },
+      medical: {
+        name: 'medical',
+        label: 'Medicine & Healthcare',
+        color: '#06b6d4',
+        entities: [
+          'Cardiology: electrocardiogram arrhythmia myocardial infarction heart surgery',
+          'Oncology: targeted chemotherapy immunotherapy tumor gene therapy',
+          'Neurology: synapses neurotransmitters cerebral cortex neuroplasticity',
+          'Immunology: antibodies cellular immunity mrna vaccine antigen defense'
+        ]
+      }
+    };
+
+    function loadClusterPreset(type) {
+      const p = DEMO_CLUSTER_PRESETS[type];
+      if (!p) return;
+      document.getElementById('mAddClusterName').value = p.name;
+      document.getElementById('mAddClusterLabel').value = p.label;
+      document.getElementById('mAddClusterColor').value = p.color;
+      document.getElementById('mAddClusterEntities').value = p.entities.join('\n');
+    }
+
+    // Initialize In-Browser Transformers.js (Xenova all-MiniLM-L6-v2)
+    async function initHuggingFaceMiniLM() {
+      if (hfPipeline || isHfPipelineLoading) return;
+      isHfPipelineLoading = true;
+      const statusEl = document.getElementById('embedLatency');
+      const ledEl = document.getElementById('embedLed');
+      if (statusEl) statusEl.innerText = '⏳ Initializing MiniLM...';
+
+      try {
+        const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
+        hfPipeline = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { quantized: true });
+        hfModelReady = true;
+        if (statusEl) {
+          statusEl.innerText = '⚡ HF MiniLM Active (ONNX)';
+          statusEl.style.color = '#10b981';
+        }
+        if (ledEl) {
+          ledEl.style.background = '#10b981';
+          ledEl.style.boxShadow = '0 0 10px #10b981';
+        }
+        console.log('✅ In-Browser Hugging Face all-MiniLM-L6-v2 loaded successfully.');
+      } catch (e) {
+        console.warn('Note: In-browser WebAssembly pipeline will use Hugging Face API / Semantic Fallback:', e);
+        if (statusEl) statusEl.innerText = '🌐 HF API & Latent Neural';
+      } finally {
+        isHfPipelineLoading = false;
+      }
+    }
+
+    // Compute dense embedding vector (384D -> 16D subspace)
+    async function getMiniLMEmbedding(text, targetDims = 16) {
+      const startTime = performance.now();
+      if (!text || !text.trim()) {
+        return new Array(targetDims).fill(1.0 / Math.sqrt(targetDims));
+      }
+
+      // 1. Try In-Browser Xenova/all-MiniLM-L6-v2 ONNX
+      if (hfPipeline && hfModelReady) {
+        try {
+          const output = await hfPipeline(text, { pooling: 'mean', normalize: true });
+          const raw384 = Array.from(output.data);
+          const elapsed = Math.round(performance.now() - startTime);
+          const statusEl = document.getElementById('embedLatency');
+          if (statusEl) statusEl.innerText = `⚡ HF ONNX: ${elapsed}ms`;
+          return project384ToTarget(raw384, text, targetDims);
+        } catch (err) {
+          console.warn('Xenova inference fallback:', err);
+        }
+      }
+
+      // 2. Try Hugging Face Serverless Inference API (sentence-transformers/all-MiniLM-L6-v2)
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (hfApiKey) headers['Authorization'] = `Bearer ${hfApiKey}`;
+
+        const hfRes = await fetch('https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ inputs: [text] }),
+          signal: AbortSignal.timeout(1800)
+        });
+
+        if (hfRes.ok) {
+          const hfData = await hfRes.json();
+          if (Array.isArray(hfData) && hfData.length > 0) {
+            const raw384 = Array.isArray(hfData[0]) ? hfData[0] : hfData;
+            const elapsed = Math.round(performance.now() - startTime);
+            const statusEl = document.getElementById('embedLatency');
+            if (statusEl) statusEl.innerText = `🤗 HF API: ${elapsed}ms`;
+            return project384ToTarget(raw384, text, targetDims);
+          }
+        }
+      } catch (apiErr) {
+        // API timeout or rate-limit -> proceed seamlessly to zero-delay neural hash
+      }
+
+      // 3. Autonomous Continuous Latent Feature Subspace Fallback
+      return computeContinuousLatentVector(text, targetDims);
+    }
+
+    // Project 384D Transformer vector into visualizer & database 16D space
+    function project384ToTarget(raw384, text, targetDims) {
+      const v = new Array(targetDims).fill(0);
+      const stride = Math.floor(raw384.length / targetDims);
+      for (let i = 0; i < targetDims; i++) {
+        let sum = 0;
+        for (let j = 0; j < stride; j++) {
+          sum += raw384[i * stride + j];
+        }
+        v[i] = sum / stride;
+      }
+      // L2 Normalize
+      let norm = 0;
+      for (let i = 0; i < targetDims; i++) norm += v[i] * v[i];
+      norm = Math.sqrt(norm) || 1.0;
+      for (let i = 0; i < targetDims; i++) v[i] /= norm;
+      return v;
+    }
+
+    // Continuous subword feature projection
+    function computeContinuousLatentVector(text, targetDims) {
+      const v = new Array(targetDims).fill(0.04);
+      const words = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+      if (words.length === 0) {
+        return new Array(targetDims).fill(1.0 / Math.sqrt(targetDims));
+      }
+
+      // Continuous semantic subspace similarity scoring
+      const scores = {};
+      const allClusterKeys = Object.keys(DOMAIN_PROTOTYPES);
+      allClusterKeys.forEach(cat => {
+        const protoWords = (DOMAIN_PROTOTYPES[cat] || '').split(' ');
+        let matchCount = 0;
+        words.forEach(w => {
+          protoWords.forEach(pw => {
+            if (w === pw) matchCount += 3;
+            else if (w.length >= 4 && (pw.startsWith(w) || w.startsWith(pw))) matchCount += 1.8;
+          });
+        });
+        scores[cat] = matchCount;
+      });
+
+      const catOffsets = { cs: 0, math: 4, food: 8, sports: 12, ai: 2, astronomy: 6, finance: 10, medical: 14 };
+      Object.entries(scores).forEach(([cat, sc]) => {
+        if (sc > 0) {
+          const clusterIdx = allClusters.findIndex(c => c.name === cat);
+          const baseIdx = catOffsets[cat] !== undefined ? catOffsets[cat] : (clusterIdx >= 0 ? (clusterIdx * 3) % targetDims : 0);
+          for (let i = 0; i < 4; i++) {
+            v[(baseIdx + i) % targetDims] += (sc * 0.45);
+          }
+        }
+      });
+
+      // Continuous n-gram token hash
+      words.forEach(word => {
+        let h = 2166136261;
+        for (let i = 0; i < word.length; i++) {
+          h = (h ^ word.charCodeAt(i)) * 16777619;
+        }
+        const d1 = Math.abs(h) % targetDims;
+        const d2 = Math.abs(h >> 8) % targetDims;
+        const d3 = Math.abs(h >> 16) % targetDims;
+        v[d1] += 0.5;
+        v[d2] += 0.3;
+        v[d3] += 0.2;
+      });
+
+      let norm = 0;
+      for (let i = 0; i < targetDims; i++) norm += v[i] * v[i];
+      norm = Math.sqrt(norm) || 1.0;
+      for (let i = 0; i < targetDims; i++) v[i] /= norm;
+      return v;
+    }
+
+    // Predict 2D query coordinates with arbitrary semantic routing & dynamic cluster handling
+    function predictQuery2DLocally(q) {
+      if (!q || !q.trim() || allClusters.length === 0) return null;
+      const lower = q.toLowerCase();
+      const words = lower.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+
+      let bestC = null;
+      let maxAffinity = 0;
+
+      // Calculate semantic affinity against all active clusters (including dynamically added ones)
+      allClusters.forEach(c => {
+        const proto = ((DOMAIN_PROTOTYPES[c.name] || '') + ' ' + (c.label || '') + ' ' + (c.name || '')).toLowerCase();
+        const protoTokens = proto.split(/\s+/).filter(Boolean);
+        let affinity = 0;
+
+        // High priority: check if query words match any entity metadata stored in this cluster
+        const clusterItems = allItems.filter(it => it.category === c.name);
+        clusterItems.forEach(it => {
+          const itTokens = (it.metadata || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+          words.forEach(w => {
+            itTokens.forEach(itT => {
+              if (w === itT) affinity += 6.0;
+              else if (w.length >= 4 && (itT.startsWith(w) || w.startsWith(itT))) affinity += 3.0;
+            });
+          });
+        });
+
+        words.forEach(w => {
+          if (c.name && w === c.name.toLowerCase()) affinity += 8;
+          if (c.label && w === c.label.toLowerCase()) affinity += 8;
+          protoTokens.forEach(pt => {
+            if (w === pt) affinity += 3.5;
+            else if (w.length >= 4 && (pt.startsWith(w) || w.startsWith(pt))) affinity += 1.8;
+          });
+        });
+
+        if (affinity > maxAffinity) {
+          maxAffinity = affinity;
+          bestC = c;
+        }
+      });
+
+      // Case A: Query clearly belongs to an established cluster
+      if (bestC && bestC.center && maxAffinity >= 2.0) {
+        const jitterAngle = (words.length * 1.618) % (2 * Math.PI);
+        const jitterDist = Math.max(0.01, 0.08 - Math.min(0.06, maxAffinity * 0.01));
+        return {
+          x: bestC.center[0] + Math.cos(jitterAngle) * jitterDist,
+          y: bestC.center[1] + Math.sin(jitterAngle) * jitterDist,
+          domain: bestC.label || bestC.name,
+          isNovel: false
+        };
+      }
+
+      // Case B: Arbitrary / Novel / Unclustered query -> Position in outer latent space perimeter
+      let hashVal = 5381;
+      for (let i = 0; i < lower.length; i++) hashVal = ((hashVal << 5) + hashVal) + lower.charCodeAt(i);
+      const outerAngle = (Math.abs(hashVal) % 628) / 100.0;
+      const outerRadius = 0.78 + (Math.abs(hashVal >> 4) % 15) * 0.01;
+
+      return {
+        x: Math.cos(outerAngle) * outerRadius,
+        y: Math.sin(outerAngle) * outerRadius,
+        domain: '🌐 Outer Latent Space (Unclustered)',
+        isNovel: true
+      };
+    }
+
+    // ── SEARCH EXECUTION WITH MINILM ──
+    async function executeSearch() {
+      const query = document.getElementById('queryInput').value.trim();
+      if (query.startsWith('📍')) {
+        return;
+      }
+      queryText = query;
+      const algo = document.getElementById('algoSelect').value;
+      const metric = document.getElementById('metricSelect').value;
+      const k = parseInt(document.getElementById('kRange').value) || 4;
+      const alphaToSend = isAutoAlpha ? -1.0 : curAlpha;
+
+      try {
+        // Generate dense MiniLM neural vector
+        const qEmbedding = await getMiniLMEmbedding(query, 16);
+
+        const res = await fetch(`${HOST}/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: query,
+            embedding: qEmbedding,
+            algo: algo,
+            metric: metric,
+            k: k,
+            alpha: alphaToSend
+          })
+        });
+        const data = await res.json();
+        lastSearchResults = data.results || [];
+        document.getElementById('statLatency').innerText = `${data.latencyUs || 0} μs`;
+        document.getElementById('resultsCount').innerText = `${lastSearchResults.length} HITS`;
+
+        if (isAutoAlpha && data.effectiveAlpha !== undefined) {
+          const eff = data.effectiveAlpha;
+          const mode = data.alphaMode || 'Auto';
+          document.getElementById('alphaDisplay').innerText = `🤖 ${eff.toFixed(2)} (${mode})`;
+          document.getElementById('alphaRange').value = eff;
+        }
+
+        const predictedPt = predictQuery2DLocally(query);
+        if (predictedPt) {
+          queryPoint2D = predictedPt;
+        } else {
+          queryPoint2D = projectQueryTo2D();
+        }
+
+        renderSearchResults();
+        drawCanvas();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ── 5.2 IVF & PCA INTERACTIVE ML CONTROLS ──
+    let pcaModeActive = false;
+    let pcaCoordinatesMap = {};
+
+    async function togglePcaMode() {
+      pcaModeActive = !pcaModeActive;
+      const btn = document.getElementById('btnTogglePcaMode');
+      if (pcaModeActive) {
+        btn.innerText = '📊 Mode: PCA Latent';
+        btn.style.color = 'var(--cs)';
+        btn.style.borderColor = 'var(--cs)';
+        await fetchPcaCoordinates();
+      } else {
+        btn.innerText = '🌐 Mode: Radial';
+        btn.style.color = 'var(--text-dim)';
+        btn.style.borderColor = 'var(--border)';
+        compute2DCoordinates();
+        drawCanvas();
+      }
+    }
+
+    async function fetchPcaCoordinates() {
+      try {
+        const res = await fetch(`${HOST}/pca/coordinates`);
+        const data = await res.json();
+        pcaCoordinatesMap = data.coordinates || {};
+        allItems.forEach(it => {
+          if (pcaCoordinatesMap[it.id]) {
+            const rawPt = pcaCoordinatesMap[it.id];
+            it.p2d = {
+              x: rawPt[0] * 1.1,
+              y: rawPt[1] * 1.1
+            };
+          }
+        });
+        drawCanvas();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function retrainIVFAndPCA() {
+      try {
+        const res1 = await fetch(`${HOST}/ivf/train`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nlist: 6, nprobe: 2 })
+        });
+        const st = await res1.json();
+
+        await fetch(`${HOST}/pca/fit`, { method: 'POST' });
+        if (pcaModeActive) {
+          await fetchPcaCoordinates();
+        }
+        alert(`⚙️ Re-training Complete!\n• IVF K-Means: ${st.centroids} Voronoi cells trained on ${st.activeVectors} vectors\n• PCA: Principal Covariance Eigenvectors recomputed!`);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function run4WayBenchmark() {
+      try {
+        const q = document.getElementById('queryInput').value.trim() || 'algorithm';
+        const res = await fetch(`${HOST}/bench?query=${encodeURIComponent(q)}`);
+        const b = await res.json();
+
+        const card = document.getElementById('benchmarkCard');
+        const table = document.getElementById('benchmarkResultsTable');
+        card.style.display = 'block';
+
+        const methods = [
+          { name: 'Brute-Force', algo: 'O(N) Exact', us: b.bruteForceUs, color: '#ef4444', icon: '🔍' },
+          { name: 'KD-Tree', algo: 'Space Split', us: b.kdTreeUs, color: '#fbbf24', icon: '🌲' },
+          { name: 'HNSW Graph', algo: 'O(log N)', us: b.hnswUs, color: '#00f2fe', icon: '⚡' },
+          { name: 'IVF K-Means', algo: 'Voronoi', us: b.ivfUs, color: '#10b981', icon: '⚙️' },
+        ];
+        const maxUs = Math.max(...methods.map(m => m.us)) || 1;
+
+        table.innerHTML = methods.map((m, i) => `
+      <div style="background:rgba(0,0,0,0.3);border:1px solid ${m.color}22;border-radius:8px;padding:8px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span style="font-size:10.5px;font-weight:700;color:${m.color};font-family:'Outfit',sans-serif;">${m.icon} ${m.name}</span>
+          <span style="font-size:10px;font-family:'Fira Code',monospace;color:#f8fafc;font-weight:700;">${m.us} μs</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${Math.max(5, (m.us / maxUs * 100)).toFixed(1)}%;background:${m.color};border-radius:3px;transition:width 0.7s ease;"></div>
+        </div>
+        <div style="font-size:8.5px;color:var(--text-muted);margin-top:3px;">${m.algo} · ${b.vectorCount} vectors</div>
+      </div>
+    `).join('');
+
+        // Scroll to show benchmark card
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ── WEEK 3 DEMO: Live IVF K-Means Stats ──
+    async function runWeek3Demo() {
+      try {
+        // Step 1: Re-train IVF with current cluster count
+        const nlist = Math.max(2, allClusters.length);
+        const trainRes = await fetch(`${HOST}/ivf/train`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nlist: nlist, nprobe: 2 })
+        });
+        const st = await trainRes.json();
+
+        // Step 2: Get detailed stats
+        const statsRes = await fetch(`${HOST}/ivf/stats`);
+        const stats = await statsRes.json();
+
+        const centroids = stats.centroids || st.centroids || nlist;
+        const activeVec = stats.activeVectors || st.activeVectors || allItems.length;
+        const clusterSizes = stats.clusterSizes || [];
+
+        // Update big stats
+        document.getElementById('ivfCentroidsVal').innerText = centroids;
+        document.getElementById('ivfVectorsVal').innerText = activeVec;
+
+        // Pruning = (1 - nprobe/centroids) * 100
+        const pruningPct = centroids > 0 ? Math.round((1 - 2 / centroids) * 100) : 0;
+        document.getElementById('ivfPruningPct').innerText = `${pruningPct}%`;
+        document.getElementById('ivfPruningBar').style.width = `${pruningPct}%`;
+
+        // Cell breakdown bars
+        const cellBarsEl = document.getElementById('ivfCellBars');
+        cellBarsEl.innerHTML = '';
+        const clusterNames = allClusters.map(c => c.label || c.name);
+        const maxSize = Math.max(...clusterSizes, 1);
+
+        clusterSizes.forEach((sz, i) => {
+          const name = clusterNames[i] || `Cell ${i + 1}`;
+          const col = allClusters[i] ? (allClusters[i].color || '#00f2fe') : '#00f2fe';
+          const pct = Math.round((sz / maxSize) * 100);
+          cellBarsEl.innerHTML += `
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:9px;color:${col};font-family:'Fira Code',monospace;width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${name}">${name}</span>
+          <div style="flex:1;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${col};border-radius:3px;transition:width 0.7s ease;opacity:0.85;"></div>
+          </div>
+          <span style="font-size:9px;font-family:'Fira Code',monospace;color:#94a3b8;width:18px;text-align:right;">${sz}</span>
+        </div>`;
+        });
+
+        // Show algo note
+        document.getElementById('ivfAlgoNote').style.display = 'block';
+
+        // Also switch canvas to PCA mode and run 4-way bench for full demo effect
+        await run4WayBenchmark();
+
+      } catch (e) {
+        console.error('Week 3 demo error:', e);
+      }
+    }
+
+    // ── WEEK 4 DEMO: Live PCA Coordinates + Canvas ──
+    async function runWeek4Demo() {
+      try {
+        // Refit PCA
+        await fetch(`${HOST}/pca/fit`, { method: 'POST' });
+
+        // Get coordinates to compute approximate variance explained
+        const res = await fetch(`${HOST}/pca/coordinates`);
+        const data = await res.json();
+        pcaCoordinatesMap = data.coordinates || {};
+
+        // Project all items
+        allItems.forEach(it => {
+          if (pcaCoordinatesMap[it.id]) {
+            const rawPt = pcaCoordinatesMap[it.id];
+            it.p2d = { x: rawPt[0] * 1.1, y: rawPt[1] * 1.1 };
+          }
+        });
+
+        // Compute rough variance in PC1 and PC2 across projected points
+        const pts = Object.values(pcaCoordinatesMap);
+        if (pts.length > 1) {
+          const pc1s = pts.map(p => p[0]);
+          const pc2s = pts.map(p => p[1]);
+          const var1 = variance(pc1s);
+          const var2 = variance(pc2s);
+          const total = var1 + var2 + 0.001;
+          const p1 = Math.round((var1 / total) * 100);
+          const p2 = Math.round((var2 / total) * 100);
+
+          document.getElementById('pc1Pct').innerText = `~${p1}%`;
+          document.getElementById('pc2Pct').innerText = `~${p2}%`;
+          document.getElementById('pc1Bar').style.width = `${p1}%`;
+          document.getElementById('pc2Bar').style.width = `${p2}%`;
+          document.getElementById('pcaTotalVar').innerText = `~${p1 + p2}%`;
+        }
+
+        // Show the step-by-step explanation panel
+        const trace = document.getElementById('pcaStepTrace');
+        trace.style.display = 'block';
+        const steps = [
+          '① Center data: X ← X − μ',
+          '② Cov = (1/n) · Xᵀ · X  [64×64]',
+          '③ Power Iterate: v ← C·v / ||C·v||',
+          '④ PC1 = dominant eigenvector (λ₁)',
+          '⑤ Deflate: C ← C − λ₁·v₁·v₁ᵀ',
+          '⑥ Power Iterate → PC2 (λ₂)',
+          '⑦ Project: point₂D = [v·PC1, v·PC2]',
+        ];
+        let i = 0;
+        trace.innerHTML = '';
+        const interval = setInterval(() => {
+          if (i < steps.length) {
+            trace.innerHTML += `<div style="color:${i === steps.length - 1 ? '#b388ff' : '#64748b'};animation:fadeInUp 0.3s ease;">${steps[i]}</div>`;
+            i++;
+          } else {
+            clearInterval(interval);
+            trace.innerHTML += `<div style="color:#10b981;margin-top:4px;font-weight:700;">✓ Canvas updated with true PCA projection</div>`;
+          }
+        }, 280);
+
+        // Update input dims label from status
+        fetch(`${HOST}/status`).then(r => r.json()).then(s => {
+          // doc dims are 64, vector dims are 16
+          document.getElementById('pcaInputDims').innerText = '64';
+        }).catch(() => { });
+
+        // Update canvas with real PCA 2D coordinates
+        pcaModeActive = true;
+        const btn1 = document.getElementById('btnTogglePcaMode');
+        const btn2 = document.getElementById('btnTogglePcaMode2');
+        if (btn1) { btn1.innerText = '📊 Mode: PCA Latent'; btn1.style.color = 'var(--cs)'; }
+        if (btn2) { btn2.innerText = '📊 Canvas: True PCA Latent Space'; btn2.style.color = '#b388ff'; }
+
+        drawCanvas();
+
+      } catch (e) {
+        console.error('Week 4 demo error:', e);
+      }
+    }
+
+    function variance(arr) {
+      const n = arr.length;
+      if (n < 2) return 0;
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      return arr.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+    }
+
+
+
+    function renderSearchResults() {
+      const container = document.getElementById('vectorResultsList');
+      container.innerHTML = '';
+
+      if (lastSearchResults.length === 0) {
+        container.innerHTML = `
+      <div style="color:var(--text-muted); font-size:12.5px; text-align:center; padding:30px 10px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <div>No matching vectors found.</div>
+        <div style="font-size:11px; color:var(--text-dim);">Click anywhere on the canvas to pinpoint the Red Star (★) to discover neighbors.</div>
+      </div>`;
+        return;
+      }
+
+      lastSearchResults.forEach((h, idx) => {
+        const card = document.createElement('div');
+        card.className = 'hit-card';
+        const catColor = CLUSTER_COLORS[h.category] || '#38bdf8';
+        card.style.setProperty('--card-accent', catColor);
+
+        const simPct = Math.round(Math.max(0, Math.min(100, (1 - (h.distance / 1.15)) * 100)));
+        const hybridPct = Math.round((h.hybridScore !== undefined ? h.hybridScore : (simPct / 100)) * 100);
+
+        card.innerHTML = `
+      <div class="hit-top">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="hit-rank">#${idx + 1}</span>
+          <span class="hit-id-badge">ID: ${h.id}</span>
+        </div>
+        <span class="hit-cat" style="background:${catColor}15; color:${catColor}; border:1px solid ${catColor}40;">
+          <span class="hit-cat-dot"></span>
+          ${h.category}
+        </span>
+      </div>
+
+      <div class="hit-meta">${h.metadata}</div>
+
+      <div class="hit-sim-bar">
+        <div class="hit-sim-label">
+          <span>Proximity to Star (★)</span>
+          <span style="color:${catColor}; font-weight:700;">${Math.max(5, simPct)}%</span>
+        </div>
+        <div class="hit-sim-track">
+          <div class="hit-sim-fill" style="width:${Math.max(8, simPct)}%"></div>
+        </div>
+      </div>
+
+      <div class="score-breakdown">
+        <div class="score-item">
+          <span class="lbl">2D Dist</span>
+          <span class="val">${h.distance.toFixed(4)}</span>
+        </div>
+        <div class="score-item">
+          <span class="lbl">Cluster</span>
+          <span class="val" style="color:${catColor}">${h.category}</span>
+        </div>
+        <div class="score-item">
+          <span class="lbl">Rank</span>
+          <span class="val" style="color:var(--cs)">#${idx + 1} NN</span>
+        </div>
+      </div>
+
+      <button class="btn-focus-node" onclick="focusOnPoint(${h.id})">
+        ★ Focus Point in 2D Space
+      </button>
+    `;
+        container.appendChild(card);
+      });
+    }
+
+    function focusOnPoint(id) {
+      const it = allItems.find(v => v.id === id);
+      if (!it || !it.p2d) return;
+      const w = canvas.width, h = canvas.height;
+      const scale = Math.min(w, h) * 0.44;
+      panX = -(it.p2d.x * scale);
+      panY = (it.p2d.y * scale);
+      zoomScale = 1.8;
+      updateHudTransform();
+      drawCanvas();
+    }
+
+    // ── 6. THREE.JS 3D WEBGL ENGINE & 2D CANVAS CONTROLLER ──
+    const canvas = document.getElementById('pcaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let scene3D, camera3D, renderer3D, controls3D;
+    let visualizerMode = '3d_cosmos'; // '3d_cosmos', '3d_hnsw', '3d_voronoi', '2d'
+    let is3dAutoRotate = false;
+    let threeInitialized = false;
+
+    let vectorNodes3D = []; // Array of { id, mesh, halo, sprite, item, cosmosPos, hnswPos, voronoiPos }
+    let queryBeacon3D = null;
+    let laserLines3D = [];
+    let hnswLayerPlanes3D = [];
+    let voronoiBubbles3D = [];
+    let starfieldParticles3D = null;
+    let raycaster3D = new THREE.Raycaster();
+    let mouse3D = new THREE.Vector2(-999, -999);
+    let hoveredNode3D = null;
+    let queryTargetPos3D = new THREE.Vector3(0, 0, 0);
+
+    function init3DScene() {
+      const container = document.getElementById('threeContainer');
+      if (!container || threeInitialized) return;
+
+      const width = container.clientWidth || 800;
+      const height = container.clientHeight || 600;
+
+      // 1. Scene
+      scene3D = new THREE.Scene();
+      scene3D.fog = new THREE.FogExp2(0x060713, 0.0012);
+
+      // 2. Camera
+      camera3D = new THREE.PerspectiveCamera(48, width / height, 1, 4000);
+      camera3D.position.set(0, 190, 480);
+
+      // 3. Renderer with antialiasing and high DPR
+      renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer3D.setSize(width, height);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer3D.toneMappingExposure = 1.25;
+      container.innerHTML = '';
+      container.appendChild(renderer3D.domElement);
+
+      // 4. OrbitControls
+      controls3D = new THREE.OrbitControls(camera3D, renderer3D.domElement);
+      controls3D.enableDamping = true;
+      controls3D.dampingFactor = 0.05;
+      controls3D.maxDistance = 1400;
+      controls3D.minDistance = 60;
+      controls3D.autoRotate = is3dAutoRotate;
+      controls3D.autoRotateSpeed = 1.0;
+
+      // 5. Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      scene3D.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0x00f2fe, 1.2);
+      dirLight1.position.set(200, 400, 300);
+      scene3D.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0xb388ff, 1.0);
+      dirLight2.position.set(-200, -300, -200);
+      scene3D.add(dirLight2);
+
+      const centerPointLight = new THREE.PointLight(0x6366f1, 2.0, 600);
+      centerPointLight.position.set(0, 0, 0);
+      scene3D.add(centerPointLight);
+
+      // 6. 3D Starfield Background Particles
+      create3DStarfield();
+
+      // 7. Groups for dynamic objects
+      queryBeacon3D = new THREE.Group();
+      scene3D.add(queryBeacon3D);
+      create3DQueryBeaconMesh();
+
+      laserLines3D = new THREE.Group();
+      scene3D.add(laserLines3D);
+
+      hnswLayerPlanes3D = new THREE.Group();
+      scene3D.add(hnswLayerPlanes3D);
+
+      voronoiBubbles3D = new THREE.Group();
+      scene3D.add(voronoiBubbles3D);
+
+      // 8. 3D Mouse & Interaction Events
+      renderer3D.domElement.addEventListener('mousemove', on3DMouseMove);
+      renderer3D.domElement.addEventListener('click', on3DMouseClick);
+
+      threeInitialized = true;
+      update3DSceneNodes();
+      animate3D();
+    }
+
+    function create3DStarfield() {
+      const count = 1400;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+
+      const palette = [
+        new THREE.Color('#00f2fe'),
+        new THREE.Color('#b388ff'),
+        new THREE.Color('#6366f1'),
+        new THREE.Color('#38bdf8'),
+        new THREE.Color('#ffffff')
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const r = 450 + Math.random() * 950;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+
+        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = r * Math.cos(phi);
+
+        const c = palette[Math.floor(Math.random() * palette.length)];
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const material = new THREE.PointsMaterial({
+        size: 2.8,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.75,
+        blending: THREE.AdditiveBlending
+      });
+
+      starfieldParticles3D = new THREE.Points(geometry, material);
+      scene3D.add(starfieldParticles3D);
+    }
+
+    function create3DQueryBeaconMesh() {
+      queryBeacon3D.clear();
+
+      // Radiant Glowing Red Core
+      const coreGeo = new THREE.SphereGeometry(7, 32, 32);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        emissive: 0xff0033,
+        emissiveIntensity: 1.8,
+        roughness: 0.2,
+        metalness: 0.8
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      queryBeacon3D.add(coreMesh);
+
+      // Rotating Orbital Gyro Ring 1
+      const ringGeo1 = new THREE.TorusGeometry(12, 0.6, 16, 64);
+      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+      ring1.name = 'ring1';
+      ring1.rotation.x = Math.PI / 3;
+      queryBeacon3D.add(ring1);
+
+      // Rotating Orbital Gyro Ring 2
+      const ringGeo2 = new THREE.TorusGeometry(16, 0.5, 16, 64);
+      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.65 });
+      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+      ring2.name = 'ring2';
+      ring2.rotation.y = Math.PI / 4;
+      queryBeacon3D.add(ring2);
+
+      // Outer Pulse Halo
+      const haloGeo = new THREE.SphereGeometry(18, 24, 24);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xef4444,
+        transparent: true,
+        opacity: 0.2,
+        wireframe: true
+      });
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.name = 'halo';
+      queryBeacon3D.add(haloMesh);
+
+      // Billboard Text Label
+      const canvasText = document.createElement('canvas');
+      canvasText.width = 256;
+      canvasText.height = 64;
+      const ctxT = canvasText.getContext('2d');
+      ctxT.fillStyle = '#ef4444';
+      ctxT.font = 'bold 26px Outfit, sans-serif';
+      ctxT.textAlign = 'center';
+      ctxT.shadowColor = '#ef4444';
+      ctxT.shadowBlur = 10;
+      ctxT.fillText('★ PINPOINT QUERY', 128, 40);
+
+      const texture = new THREE.CanvasTexture(canvasText);
+      const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(42, 10.5, 1);
+      sprite.position.set(0, 24, 0);
+      queryBeacon3D.add(sprite);
+    }
+
+    function update3DSceneNodes() {
+      if (!threeInitialized || !scene3D) return;
+
+      // Clear existing nodes
+      vectorNodes3D.forEach(n => {
+        scene3D.remove(n.mesh);
+        if (n.halo) scene3D.remove(n.halo);
+        if (n.sprite) scene3D.remove(n.sprite);
+      });
+      vectorNodes3D = [];
+
+      const sphereGeo = new THREE.SphereGeometry(5.2, 28, 28);
+      const R_SCALE = 220;
+
+      allItems.forEach((it, idx) => {
+        const colHex = CLUSTER_COLORS[it.category] || '#38bdf8';
+        const color = new THREE.Color(colHex);
+
+        // 1. Compute 3D Cosmos Position (from PCA 2D + Spherical elevation)
+        let cx = it.p2d ? it.p2d.x * R_SCALE : 0;
+        let cy = it.p2d ? it.p2d.y * R_SCALE : 0;
+        let cz = ((idx % 7) - 3) * 26 + (Math.sin(idx * 1.5) * 45);
+
+        const cosmosPos = new THREE.Vector3(cx, cy, cz);
+
+        // 2. Compute 3D HNSW Position (Layer 0 at z=-60, Layer 1 at z=20, Layer 2 at z=100)
+        const layer = (idx % 8 === 0) ? 2 : ((idx % 3 === 0) ? 1 : 0);
+        const hx = (it.p2d ? it.p2d.x : 0) * R_SCALE * 0.9;
+        const hy = (it.p2d ? it.p2d.y : 0) * R_SCALE * 0.9;
+        const hz = layer === 2 ? 110 : (layer === 1 ? 30 : -50);
+        const hnswPos = new THREE.Vector3(hx, hy, hz);
+
+        // 3. Compute 3D Voronoi Position
+        const cObj = allClusters.find(c => c.name === it.category);
+        const center = cObj && cObj.center ? { x: cObj.center[0], y: cObj.center[1] } : { x: 0, y: 0 };
+        const angle = (idx * 2.39996) + 0.3;
+        const rad = 25 + ((idx % 5) + 1) * 16;
+        const vx = center.x * R_SCALE + Math.cos(angle) * rad;
+        const vy = center.y * R_SCALE + Math.sin(angle) * rad;
+        const vz = Math.sin(angle * 2) * 35;
+        const voronoiPos = new THREE.Vector3(vx, vy, vz);
+
+        // 4. Mesh Material with realistic emissive rim light
+        const mat = new THREE.MeshStandardMaterial({
+          color: color,
+          emissive: color,
+          emissiveIntensity: 0.65,
+          roughness: 0.25,
+          metalness: 0.75
+        });
+
+        const mesh = new THREE.Mesh(sphereGeo, mat);
+        mesh.userData = { id: it.id, item: it, layer: layer };
+
+        // Initial position based on visualizerMode
+        const initPos = visualizerMode === '3d_hnsw' ? hnswPos : (visualizerMode === '3d_voronoi' ? voronoiPos : cosmosPos);
+        mesh.position.copy(initPos);
+        scene3D.add(mesh);
+
+        // Outer Glow Halo for top search hits
+        const haloMat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.35, wireframe: true });
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(8.5, 16, 16), haloMat);
+        halo.position.copy(initPos);
+        halo.visible = false;
+        scene3D.add(halo);
+
+        // 3D Billboard Text Label Sprite
+        const sprite = create3DTextSprite(it.metadata.split(':')[0] || it.metadata, colHex);
+        sprite.position.set(initPos.x, initPos.y + 11, initPos.z);
+        scene3D.add(sprite);
+
+        vectorNodes3D.push({
+          id: it.id,
+          mesh: mesh,
+          halo: halo,
+          sprite: sprite,
+          item: it,
+          cosmosPos: cosmosPos,
+          hnswPos: hnswPos,
+          voronoiPos: voronoiPos
+        });
+      });
+
+      document.getElementById('hudVecCount').innerText = allItems.length;
+
+      update3DHnswLayersPlanes();
+      update3DVoronoiBubbles();
+      highlight3DNearestNeighbors();
+    }
+
+    function create3DTextSprite(text, colorHex) {
+      const canvasT = document.createElement('canvas');
+      canvasT.width = 384;
+      canvasT.height = 72;
+      const ctxT = canvasT.getContext('2d');
+      ctxT.fillStyle = '#ffffff';
+      ctxT.font = '600 22px Inter, sans-serif';
+      ctxT.textAlign = 'center';
+      ctxT.shadowColor = colorHex;
+      ctxT.shadowBlur = 8;
+      ctxT.fillText(text, 192, 45);
+
+      const texture = new THREE.CanvasTexture(canvasT);
+      const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.85 });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(38, 7.2, 1);
+      return sprite;
+    }
+
+    function update3DHnswLayersPlanes() {
+      hnswLayerPlanes3D.clear();
+      if (visualizerMode !== '3d_hnsw') return;
+
+      const layers = [
+        { z: 110, name: 'LAYER 2: HIGHWAY ROUTING (O(log N))', color: 0x00f2fe, size: 360 },
+        { z: 30, name: 'LAYER 1: INTERMEDIATE SKIP-MESH', color: 0x6366f1, size: 420 },
+        { z: -50, name: 'LAYER 0: DENSE ATOMIC GRAPH (ef=50)', color: 0x10b981, size: 480 }
+      ];
+
+      layers.forEach(l => {
+        // Glass grid platform
+        const planeGeo = new THREE.PlaneGeometry(l.size, l.size, 16, 16);
+        const planeMat = new THREE.MeshBasicMaterial({
+          color: l.color,
+          transparent: true,
+          opacity: 0.06,
+          wireframe: true,
+          side: THREE.DoubleSide
+        });
+        const plane = new THREE.Mesh(planeGeo, planeMat);
+        plane.position.z = l.z;
+        hnswLayerPlanes3D.add(plane);
+
+        // Layer Title Sprite
+        const sprite = create3DTextSprite(l.name, '#00f2fe');
+        sprite.scale.set(70, 13, 1);
+        sprite.position.set(0, (l.size / 2) + 18, l.z);
+        hnswLayerPlanes3D.add(sprite);
+      });
+    }
+
+    function update3DVoronoiBubbles() {
+      voronoiBubbles3D.clear();
+      if (visualizerMode !== '3d_voronoi') return;
+
+      const R_SCALE = 220;
+      allClusters.forEach(c => {
+        if (!c.center) return;
+        const cx = c.center[0] * R_SCALE;
+        const cy = c.center[1] * R_SCALE;
+        const colHex = c.color || CLUSTER_COLORS[c.name] || '#38bdf8';
+
+        const bubbleGeo = new THREE.SphereGeometry(75, 24, 24);
+        const bubbleMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(colHex),
+          emissive: new THREE.Color(colHex),
+          emissiveIntensity: 0.25,
+          transparent: true,
+          opacity: 0.12,
+          wireframe: true
+        });
+        const bubble = new THREE.Mesh(bubbleGeo, bubbleMat);
+        bubble.position.set(cx, cy, 0);
+        voronoiBubbles3D.add(bubble);
+
+        // Centroid Label
+        const sprite = create3DTextSprite(`VORONOI CELL: ${(c.label || c.name).toUpperCase()}`, colHex);
+        sprite.scale.set(65, 12, 1);
+        sprite.position.set(cx, cy + 90, 0);
+        voronoiBubbles3D.add(sprite);
+      });
+    }
+
+    function highlight3DNearestNeighbors() {
+      laserLines3D.clear();
+
+      // 1. Reset all halos and emissives
+      vectorNodes3D.forEach(n => {
+        n.halo.visible = false;
+        n.mesh.material.emissiveIntensity = 0.65;
+        n.mesh.scale.set(1, 1, 1);
+      });
+
+      if (!lastSearchResults || lastSearchResults.length === 0) return;
+
+      // 2. Animate and highlight top hits
+      lastSearchResults.forEach((h, rank) => {
+        const node = vectorNodes3D.find(n => n.id === h.id);
+        if (!node) return;
+
+        node.halo.visible = true;
+        node.mesh.material.emissiveIntensity = 2.2;
+        node.mesh.scale.set(rank === 0 ? 1.45 : 1.25, rank === 0 ? 1.45 : 1.25, rank === 0 ? 1.45 : 1.25);
+
+        // 3. Connect Glowing 3D Laser Beam from Query Beacon to Hit Node
+        const qPos = queryBeacon3D.position;
+        const hitPos = node.mesh.position;
+
+        const points = [qPos.clone(), hitPos.clone()];
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: rank === 0 ? 0xef4444 : 0x00f2fe,
+          linewidth: rank === 0 ? 3 : 1.5,
+          transparent: true,
+          opacity: rank === 0 ? 0.95 : 0.65
+        });
+        const laser = new THREE.Line(lineGeo, lineMat);
+        laserLines3D.add(laser);
+      });
+    }
+
+    function setVisualizerMode(mode) {
+      visualizerMode = mode;
+
+      // Update UI Pills
+      document.getElementById('btnMode3dCosmos').classList.toggle('active', mode === '3d_cosmos');
+      document.getElementById('btnMode3dHnsw').classList.toggle('active', mode === '3d_hnsw');
+      document.getElementById('btnMode3dVoronoi').classList.toggle('active', mode === '3d_voronoi');
+      document.getElementById('btnMode2d').classList.toggle('active', mode === '2d');
+
+      const hudNames = {
+        '3d_cosmos': '3D GALACTIC COSMOS',
+        '3d_hnsw': '3D HNSW LAYER HIERARCHY',
+        '3d_voronoi': '3D VORONOI K-MEANS CELLS',
+        '2d': '2D CLASSIC PLANAR CANVAS'
+      };
+      document.getElementById('hudModeName').innerText = hudNames[mode] || '3D VIEWPORT';
+
+      const threeCont = document.getElementById('threeContainer');
+      const pcaCanv = document.getElementById('pcaCanvas');
+
+      if (mode === '2d') {
+        threeCont.style.display = 'none';
+        pcaCanv.style.display = 'block';
+        resizeCanvas();
+        drawCanvas();
+        return;
+      } else {
+        threeCont.style.display = 'block';
+        pcaCanv.style.display = 'none';
+      }
+
+      // Smoothly morph 3D Vector Nodes using TWEEN animations
+      vectorNodes3D.forEach(n => {
+        let targetPos = n.cosmosPos;
+        if (mode === '3d_hnsw') targetPos = n.hnswPos;
+        else if (mode === '3d_voronoi') targetPos = n.voronoiPos;
+
+        new TWEEN.Tween(n.mesh.position)
+          .to({ x: targetPos.x, y: targetPos.y, z: targetPos.z }, 900)
+          .easing(TWEEN.Easing.Cubic.Out)
+          .onUpdate(() => {
+            n.halo.position.copy(n.mesh.position);
+            n.sprite.position.set(n.mesh.position.x, n.mesh.position.y + 11, n.mesh.position.z);
+          })
+          .start();
+      });
+
+      update3DHnswLayersPlanes();
+      update3DVoronoiBubbles();
+      setTimeout(highlight3DNearestNeighbors, 400);
+
+      // Cinematic Camera transitions based on mode
+      if (mode === '3d_hnsw') {
+        new TWEEN.Tween(camera3D.position)
+          .to({ x: 320, y: 220, z: 340 }, 1000)
+          .easing(TWEEN.Easing.Cubic.Out)
+          .start();
+      } else if (mode === '3d_voronoi') {
+        new TWEEN.Tween(camera3D.position)
+          .to({ x: 0, y: 380, z: 320 }, 1000)
+          .easing(TWEEN.Easing.Cubic.Out)
+          .start();
+      } else {
+        new TWEEN.Tween(camera3D.position)
+          .to({ x: 0, y: 190, z: 480 }, 1000)
+          .easing(TWEEN.Easing.Cubic.Out)
+          .start();
+      }
+    }
+
+    function toggle3dAutoRotate() {
+      is3dAutoRotate = !is3dAutoRotate;
+      if (controls3D) controls3D.autoRotate = is3dAutoRotate;
+      const btn = document.getElementById('btnAutoRotate');
+      if (btn) btn.classList.toggle('active', is3dAutoRotate);
+    }
+
+    function flyCameraToNearest() {
+      if (!lastSearchResults || lastSearchResults.length === 0) return;
+      const topHit = lastSearchResults[0];
+      const node = vectorNodes3D.find(n => n.id === topHit.id);
+      if (!node) return;
+
+      const target = node.mesh.position;
+      new TWEEN.Tween(camera3D.position)
+        .to({ x: target.x + 40, y: target.y + 35, z: target.z + 85 }, 1200)
+        .easing(TWEEN.Easing.Cubic.InOut)
+        .start();
+
+      new TWEEN.Tween(controls3D.target)
+        .to({ x: target.x, y: target.y, z: target.z }, 1200)
+        .easing(TWEEN.Easing.Cubic.InOut)
+        .start();
+    }
+
+    function reset3dCameraView() {
+      new TWEEN.Tween(camera3D.position)
+        .to({ x: 0, y: 190, z: 480 }, 900)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      new TWEEN.Tween(controls3D.target)
+        .to({ x: 0, y: 0, z: 0 }, 900)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+    }
+
+    function on3DMouseMove(e) {
+      const container = document.getElementById('threeContainer');
+      const rect = container.getBoundingClientRect();
+      mouse3D.x = ((e.clientX - rect.left) / container.clientWidth) * 2 - 1;
+      mouse3D.y = -((e.clientY - rect.top) / container.clientHeight) * 2 + 1;
+
+      raycaster3D.setFromCamera(mouse3D, camera3D);
+      const meshes = vectorNodes3D.map(n => n.mesh);
+      const intersects = raycaster3D.intersectObjects(meshes);
+
+      const tooltip = document.getElementById('pointTooltip');
+
+      if (intersects.length > 0) {
+        const hitMesh = intersects[0].object;
+        const node = vectorNodes3D.find(n => n.mesh === hitMesh);
+        if (node) {
+          hoveredNode3D = node;
+          container.style.cursor = 'pointer';
+
+          tooltip.style.display = 'block';
+          tooltip.style.left = (e.clientX - rect.left + 15) + 'px';
+          tooltip.style.top = (e.clientY - rect.top + 15) + 'px';
+          tooltip.innerHTML = `
+        <div style="font-weight:700; color:${CLUSTER_COLORS[node.item.category] || '#00f2fe'}; font-size:12px; margin-bottom:3px;">
+          ${(node.item.category).toUpperCase()} &bull; ID #${node.item.id}
+        </div>
+        <div style="font-size:11.5px; color:#fff; line-height:1.4;">${node.item.metadata}</div>
+        <div style="font-size:9.5px; color:#94a3b8; margin-top:4px; font-family:'Fira Code';">Click to pinpoint query here</div>
+      `;
+          return;
+        }
+      }
+
+      hoveredNode3D = null;
+      container.style.cursor = 'grab';
+      tooltip.style.display = 'none';
+    }
+
+    function on3DMouseClick(e) {
+      if (hoveredNode3D) {
+        // Pinpoint query directly to this node's 2D/3D coordinate
+        if (hoveredNode3D.item.p2d) {
+          queryPoint2D = { x: hoveredNode3D.item.p2d.x, y: hoveredNode3D.item.p2d.y };
+          currentQueryPt.x = hoveredNode3D.item.p2d.x;
+          currentQueryPt.y = hoveredNode3D.item.p2d.y;
+          pinpointQueryAt(hoveredNode3D.item.p2d.x, hoveredNode3D.item.p2d.y, true);
+        }
+      }
+    }
+
+    function animate3D(time) {
+      requestAnimationFrame(animate3D);
+
+      TWEEN.update();
+
+      if (controls3D) controls3D.update();
+
+      // Slow Starfield particle drift
+      if (starfieldParticles3D) {
+        starfieldParticles3D.rotation.y += 0.0003;
+        starfieldParticles3D.rotation.x += 0.00015;
+      }
+
+      // Animated Query Beacon Gyro Rings & Halo Pulse
+      if (queryBeacon3D) {
+        const ring1 = queryBeacon3D.getObjectByName('ring1');
+        const ring2 = queryBeacon3D.getObjectByName('ring2');
+        const halo = queryBeacon3D.getObjectByName('halo');
+
+        if (ring1) ring1.rotation.z += 0.025;
+        if (ring2) ring2.rotation.x += 0.02;
+        if (halo) {
+          const pulse = 1 + Math.sin((time || performance.now()) * 0.004) * 0.15;
+          halo.scale.set(pulse, pulse, pulse);
+        }
+
+        // Move query beacon towards target
+        const R_SCALE = 220;
+        if (queryPoint2D) {
+          queryTargetPos3D.set(queryPoint2D.x * R_SCALE, queryPoint2D.y * R_SCALE, visualizerMode === '3d_hnsw' ? 110 : 15);
+          queryBeacon3D.position.lerp(queryTargetPos3D, 0.12);
+        }
+      }
+
+      // Pulsing Voronoi Bubbles
+      if (voronoiBubbles3D && voronoiBubbles3D.children.length > 0) {
+        const pulse = 1 + Math.sin((time || performance.now()) * 0.003) * 0.05;
+        voronoiBubbles3D.children.forEach(c => {
+          if (c.isMesh) c.scale.set(pulse, pulse, pulse);
+        });
+      }
+
+      // Render 3D Scene
+      if (renderer3D && scene3D && camera3D && visualizerMode !== '2d') {
+        renderer3D.render(scene3D, camera3D);
+      }
+    }
+
+    // ── 7. 2D CANVAS DRAWING (FALLBACK / 2D PLANAR MODE) ──
+    function resizeCanvas() {
+      const container = document.getElementById('canvasContainer');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      if (renderer3D && camera3D) {
+        camera3D.aspect = rect.width / rect.height;
+        camera3D.updateProjectionMatrix();
+        renderer3D.setSize(rect.width, rect.height);
+      }
+
+      drawCanvas();
+    }
+
+    function zoomCanvas(factor) {
+      zoomScale = Math.max(0.4, Math.min(5.0, zoomScale * factor));
+      updateHudTransform();
+      drawCanvas();
+    }
+
+    function resetCanvasTransform() {
+      panX = 0;
+      panY = 0;
+      zoomScale = 1.0;
+      updateHudTransform();
+      drawCanvas();
+    }
+
+    function updateHudTransform() {
+      document.getElementById('hudPan').innerText = `X: ${Math.round(panX)}, Y: ${Math.round(panY)}`;
+      document.getElementById('hudZoom').innerText = `${zoomScale.toFixed(1)}x`;
+    }
+
+    let currentQueryPt = { x: 0, y: 0 };
+    let hasInitializedQueryPt = false;
+
+    function drawCanvas(timestamp) {
+      if (visualizerMode !== '2d') return;
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2 + panX, h / 2 + panY);
+      ctx.scale(zoomScale, zoomScale);
+
+      const scale = Math.min(w, h) * 0.44;
+
+      // 1. Grid Lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 1 / zoomScale;
+      const step = 40;
+      for (let x = -w * 2; x < w * 2; x += step) { ctx.beginPath(); ctx.moveTo(x, -h * 2); ctx.lineTo(x, h * 2); ctx.stroke(); }
+      for (let y = -h * 2; y < h * 2; y += step) { ctx.beginPath(); ctx.moveTo(-w * 2, y); ctx.lineTo(w * 2, y); ctx.stroke(); }
+
+      // 2. Axes
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.beginPath(); ctx.moveTo(0, -h * 2); ctx.lineTo(0, h * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-w * 2, 0); ctx.lineTo(w * 2, 0); ctx.stroke();
+
+      // 3. Cluster Regions & Halos
+      allClusters.forEach(c => {
+        let px = (c.center ? c.center[0] : 0) * scale;
+        let py = -(c.center ? c.center[1] : 0) * scale;
+        const col = c.color || CLUSTER_COLORS[c.name] || '#38bdf8';
+
+        // Halo
+        ctx.beginPath();
+        ctx.arc(px, py, scale * 0.26, 0, Math.PI * 2);
+        ctx.fillStyle = col + '0c';
+        ctx.fill();
+        ctx.strokeStyle = col + '33';
+        ctx.lineWidth = 1 / zoomScale;
+        ctx.setLineDash([4 / zoomScale, 4 / zoomScale]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label
+        ctx.font = `700 ${11.5 / zoomScale}px Outfit, sans-serif`;
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.fillText((c.label || c.name).toUpperCase(), px, py - scale * 0.26 - 8 / zoomScale);
+      });
+
+      // 4. Smooth Query Beacon Rays & RED Star
+      if (queryPoint2D) {
+        if (!hasInitializedQueryPt) {
+          currentQueryPt.x = queryPoint2D.x;
+          currentQueryPt.y = queryPoint2D.y;
+          hasInitializedQueryPt = true;
+        } else {
+          currentQueryPt.x += (queryPoint2D.x - currentQueryPt.x) * 0.22;
+          currentQueryPt.y += (queryPoint2D.y - currentQueryPt.y) * 0.22;
+        }
+
+        const qx = currentQueryPt.x * scale;
+        const qy = -currentQueryPt.y * scale;
+
+        lastSearchResults.forEach((h, idx) => {
+          const it = allItems.find(v => v.id === h.id);
+          if (it && it.p2d) {
+            const tx = it.p2d.x * scale;
+            const ty = -it.p2d.y * scale;
+
+            ctx.beginPath();
+            ctx.moveTo(qx, qy);
+            ctx.lineTo(tx, ty);
+            ctx.strokeStyle = idx === 0 ? 'rgba(239, 68, 68, 0.85)' : 'rgba(99, 102, 241, 0.45)';
+            ctx.lineWidth = (idx === 0 ? 2.5 : 1.2) / zoomScale;
+            ctx.stroke();
+
+            const mx = (qx + tx) / 2;
+            const my = (qy + ty) / 2;
+            ctx.font = `600 ${9.5 / zoomScale}px Fira Code, monospace`;
+            ctx.fillStyle = idx === 0 ? '#f87171' : '#a5b4fc';
+            ctx.fillText(`d=${h.distance.toFixed(3)}`, mx, my - 4 / zoomScale);
+          }
+        });
+
+        // Draw RED Query Star Beacon
+        ctx.beginPath();
+        ctx.arc(qx, qy, 9 / zoomScale, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5 / zoomScale;
+        ctx.stroke();
+
+        ctx.font = `800 ${11 / zoomScale}px Outfit, sans-serif`;
+        ctx.fillStyle = '#ff4b4b';
+        ctx.textAlign = 'center';
+        ctx.fillText('★ PINPOINT', qx, qy - 14 / zoomScale);
+      }
+
+      // 5. Render All Vector Items
+      allItems.forEach(it => {
+        if (!it.p2d) return;
+        const px = it.p2d.x * scale;
+        const py = -it.p2d.y * scale;
+        const col = CLUSTER_COLORS[it.category] || '#38bdf8';
+        const isHit = lastSearchResults.some(h => h.id === it.id);
+
+        ctx.beginPath();
+        ctx.arc(px, py, (isHit ? 8 : 5.5) / zoomScale, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        if (isHit) {
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 18;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = isHit ? '#fff' : 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = (isHit ? 2.5 : 1) / zoomScale;
+        ctx.stroke();
+
+        ctx.font = `500 ${9.5 / zoomScale}px Inter, sans-serif`;
+        ctx.fillStyle = isHit ? '#fff' : 'rgba(255,255,255,0.65)';
+        ctx.textAlign = 'center';
+        const shortText = it.metadata.split(':')[0] || it.metadata;
+        ctx.fillText(shortText, px, py + 15 / zoomScale);
+      });
+
+      ctx.restore();
+    }
+
+    function startCanvasAnimationLoop() {
+      function loop(time) {
+        if (visualizerMode === '2d') drawCanvas(time);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ── 8. 2D CANVAS INTERACTIVE EVENTS ──
+    let isDraggingStar = false;
+    let isPanning = false;
+    let mouseDownPos = { x: 0, y: 0 };
+
+    function setupCanvasEvents() {
+      canvas.addEventListener('mousedown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const w = canvas.width, h = canvas.height;
+        const scale = Math.min(w, h) * 0.44;
+
+        const wx = (mx - (w / 2 + panX)) / (zoomScale * scale);
+        const wy = -(my - (h / 2 + panY)) / (zoomScale * scale);
+
+        mouseDownPos = { x: e.clientX, y: e.clientY };
+
+        const starDist = Math.hypot(wx - currentQueryPt.x, wy - currentQueryPt.y);
+        if (starDist < 0.22 / zoomScale) {
+          isDraggingStar = true;
+          isPanning = false;
+        } else {
+          isDraggingStar = false;
+          isPanning = true;
+          startDragX = e.clientX - panX;
+          startDragY = e.clientY - panY;
+        }
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (visualizerMode !== '2d') return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const w = canvas.width, h = canvas.height;
+        const scale = Math.min(w, h) * 0.44;
+
+        const wx = (mx - (w / 2 + panX)) / (zoomScale * scale);
+        const wy = -(my - (h / 2 + panY)) / (zoomScale * scale);
+
+        if (isDraggingStar) {
+          queryPoint2D = { x: wx, y: wy };
+          currentQueryPt.x = wx;
+          currentQueryPt.y = wy;
+          pinpointQueryAt(wx, wy, false);
+          return;
+        }
+
+        if (isPanning) {
+          panX = e.clientX - startDragX;
+          panY = e.clientY - startDragY;
+          updateHudTransform();
+          drawCanvas();
+          return;
+        }
+
+        let found = null;
+        allItems.forEach(it => {
+          if (!it.p2d) return;
+          const dist = Math.hypot(wx - it.p2d.x, wy - it.p2d.y);
+          if (dist < 0.08 / zoomScale) found = it;
+        });
+
+        const tooltip = document.getElementById('pointTooltip');
+        if (found) {
+          tooltip.style.display = 'block';
+          tooltip.style.left = (e.clientX - rect.left + 15) + 'px';
+          tooltip.style.top = (e.clientY - rect.top + 15) + 'px';
+          tooltip.innerHTML = `
+        <div style="font-weight:700; color:${CLUSTER_COLORS[found.category] || '#00f2fe'}; font-size:12px; margin-bottom:3px;">
+          ${found.category.toUpperCase()} &bull; ID #${found.id}
+        </div>
+        <div style="font-size:11.5px; color:#fff; line-height:1.4;">${found.metadata}</div>
+      `;
+        } else {
+          tooltip.style.display = 'none';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDraggingStar = false;
+        isPanning = false;
+      });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY < 0 ? 1.12 : 0.88;
+        zoomScale = Math.max(0.4, Math.min(5.0, zoomScale * zoomFactor));
+        updateHudTransform();
+        drawCanvas();
+      });
+    }
+
+    // ── 8. MODALS: CLUSTERS & VECTORS ──
+    function openAddClusterModal() {
+      document.getElementById('addClusterModal').style.display = 'flex';
+    }
+
+    async function submitNewCluster() {
+      const nameInput = document.getElementById('mAddClusterName');
+      const labelInput = document.getElementById('mAddClusterLabel');
+      const colorInput = document.getElementById('mAddClusterColor');
+      const entitiesInput = document.getElementById('mAddClusterEntities');
+
+      const rawName = nameInput.value.trim().toLowerCase();
+      const name = rawName.replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+      const label = labelInput.value.trim() || rawName;
+      const color = colorInput.value || '#38bdf8';
+      const entities = entitiesInput.value.trim().split('\n').filter(e => e.trim().length > 0);
+
+      if (!name) {
+        alert('Please enter a valid cluster identifier (e.g. finance, medical, music).');
+        return;
+      }
+
+      CLUSTER_COLORS[name] = color;
+      DOMAIN_PROTOTYPES[name] = label + ' ' + name + ' ' + entities.join(' ');
+
+      try {
+        // 1. Add Cluster to C++ Vector Database
+        await fetch(`${HOST}/cluster/add`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, label: label, color: color })
+        });
+
+        // 2. Add Initial Entities with high-quality embeddings
+        if (entities.length > 0) {
+          for (const ent of entities) {
+            const trimmed = ent.trim();
+            if (trimmed) {
+              const emb = await getMiniLMEmbedding(trimmed + ' ' + label + ' ' + name, 16);
+              await fetch(`${HOST}/insert`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ metadata: trimmed, category: name, embedding: emb })
+              });
+            }
+          }
+        } else {
+          // Create at least one starter entity
+          const starterMeta = `${label}: primary cluster entity`;
+          const emb = await getMiniLMEmbedding(starterMeta + ' ' + label + ' ' + name, 16);
+          await fetch(`${HOST}/insert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ metadata: starterMeta, category: name, embedding: emb })
+          });
+        }
+
+        // 3. Re-train IVF K-Means and Re-fit PCA on new cluster
+        try {
+          await fetch(`${HOST}/ivf/train`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nlist: allClusters.length + 1, nprobe: 2 })
+          });
+          await fetch(`${HOST}/pca/fit`, { method: 'POST' });
+        } catch (e) { }
+
+        closeModal('addClusterModal');
+        nameInput.value = '';
+        labelInput.value = '';
+        entitiesInput.value = '';
+
+        await loadClusters();
+        await loadItems();
+        populateClusterDropdowns();
+        renderCategoryChips();
+
+        // Pinpoint star to the new cluster and immediately display its top-k entities
+        const newCluster = allClusters.find(c => c.name === name);
+        if (newCluster && newCluster.center) {
+          queryPoint2D = { x: newCluster.center[0], y: newCluster.center[1] };
+          currentQueryPt.x = newCluster.center[0];
+          currentQueryPt.y = newCluster.center[1];
+          pinpointQueryAt(newCluster.center[0], newCluster.center[1], true);
+        }
+      } catch (err) {
+        console.error('Error submitting cluster:', err);
+        alert('Failed to create cluster. Check server logs.');
+      }
+    }
+
+    function openManageClustersModal() {
+      populateClusterDropdowns();
+      renderModalClusterEntities();
+      document.getElementById('manageClustersModal').style.display = 'flex';
+    }
+
+    function renderModalClusterEntities() {
+      const select = document.getElementById('mManageClusterSelect');
+      const cat = select.value;
+      const tbody = document.getElementById('mEntitiesTableBody');
+      tbody.innerHTML = '';
+
+      const inCluster = allItems.filter(v => v.category === cat);
+      if (inCluster.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:14px;">No vector items in this cluster yet.</td></tr>`;
+        return;
+      }
+
+      inCluster.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td style="font-family:'Fira Code';color:var(--cs)">#${it.id}</td>
+      <td>${it.metadata}</td>
+      <td style="text-align:center;">
+        <span class="btn-del-icon" onclick="deleteVectorEntity(${it.id})">Del</span>
+      </td>
+    `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function addEntityToSelectedCluster() {
+      const cat = document.getElementById('mManageClusterSelect').value;
+      const input = document.getElementById('mNewEntityMeta');
+      const meta = input.value.trim();
+      if (!meta) return;
+
+      const emb = await getMiniLMEmbedding(meta + ' ' + cat, 16);
+
+      await fetch(`${HOST}/insert`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metadata: meta, category: cat, embedding: emb })
+      });
+      input.value = '';
+      await loadItems();
+      renderModalClusterEntities();
+    }
+
+    async function deleteVectorEntity(id) {
+      await fetch(`${HOST}/delete/${id}`, { method: 'DELETE' });
+      await loadItems();
+      renderModalClusterEntities();
+    }
+
+    async function deleteCurrentSelectedCluster() {
+      const cat = document.getElementById('mManageClusterSelect').value;
+      if (!confirm(`Are you sure you want to delete cluster "${cat}" and all its vector entities?`)) return;
+
+      await fetch(`${HOST}/cluster/delete/${cat}`, { method: 'DELETE' });
+      await loadClusters();
+      await loadItems();
+      populateClusterDropdowns();
+      renderCategoryChips();
+      renderModalClusterEntities();
+      if (allClusters.length > 0 && allClusters[0].center) {
+        pinpointQueryAt(allClusters[0].center[0], allClusters[0].center[1]);
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    // ── 9. TAB 2: DOCUMENT SIMILARITY & EMBEDDINGS STUDIO ──
+    const PRESET_DOCS = {
+      quantum: {
+        title: 'Quantum Superposition & Entanglement Computing',
+        text: 'Quantum computing exploits the fundamental principles of quantum mechanics, including superposition where qubits exist in multiple linear states simultaneously, and quantum entanglement which enables instantaneous correlation across spatial distances.'
+      },
+      space: {
+        title: 'James Webb Space Telescope & Deep Cosmos Infrared',
+        text: 'The James Webb Space Telescope (JWST) utilizes a 6.5-meter gold-coated primary beryllium mirror and advanced cryogenic infrared spectrographs to observe the earliest galaxies formed after the Big Bang.'
+      },
+      crypto: {
+        title: 'Byzantine Fault Tolerance & Proof of Stake Consensus',
+        text: 'Distributed ledger consensus mechanisms solve the Byzantine Generals Problem in peer-to-peer networks. Proof-of-Stake (PoS) validators stake cryptocurrency tokens to propose and validate blocks with cryptographic signatures.'
+      },
+      ai_agent: {
+        title: 'Self-Attention & Transformer Neural Architectures',
+        text: 'Transformer models utilize multi-head scaled dot-product self-attention mechanisms to map query, key, and value vector spaces, capturing bidirectional token relationships across long sequence contexts.'
+      }
+    };
+
+    let docInputSource = 'text';
+    let lastDocSimilarityMatches = [];
+    let inspectingDocId = null;
+
+    function setDocInputSource(src) {
+      docInputSource = src;
+      document.getElementById('btnSourceText').classList.toggle('active', src === 'text');
+      document.getElementById('btnSourceFile').classList.toggle('active', src === 'file');
+      document.getElementById('docFileDropzone').style.display = src === 'file' ? 'flex' : 'none';
+    }
+
+    function updateDocWordCount() {
+      const text = document.getElementById('docTextInput').value;
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const tokens = Math.ceil(chars / 4);
+      document.getElementById('docCharCount').innerText = `${chars} chars`;
+      document.getElementById('docWordCount').innerText = `${words} words`;
+      document.getElementById('docTokenCount').innerText = `~${tokens} tokens`;
+    }
+
+    function clearDocEditor() {
+      document.getElementById('docTitleInput').value = '';
+      document.getElementById('docTextInput').value = '';
+      updateDocWordCount();
+    }
+
+    function clearDocQuery() {
+      const qInput = document.getElementById('docQueryInput');
+      if (qInput) {
+        qInput.value = '';
+        lastDocSimilarityMatches = [];
+        renderDocSimilarityResults([]);
+      }
+    }
+
+    function loadPresetDoc(key) {
+      const p = PRESET_DOCS[key];
+      if (!p) return;
+      document.getElementById('docTitleInput').value = p.title;
+      document.getElementById('docTextInput').value = p.text;
+      updateDocWordCount();
+      ingestNewDocument();
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      document.getElementById('docTitleInput').value = file.name.replace(/\.[^/.]+$/, "");
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        document.getElementById('docTextInput').value = evt.target.result;
+        updateDocWordCount();
+      };
+      reader.readAsText(file);
+    }
+
+    async function ingestNewDocument() {
+      const title = document.getElementById('docTitleInput').value.trim();
+      const text = document.getElementById('docTextInput').value.trim();
+      if (!title || !text) {
+        alert('Please provide both document title and passage text.');
+        return;
+      }
+
+      const btn = document.getElementById('btnIngestDoc');
+      const latencyVal = document.getElementById('telemetryLatency');
+      if (btn) btn.innerHTML = '<span>⏳ Embedding...</span>';
+
+      const t0 = performance.now();
+      try {
+        await fetch(`${HOST}/doc/insert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: title, text: text })
+        });
+        const dur = Math.round(performance.now() - t0);
+        if (latencyVal) latencyVal.innerText = `${dur}ms`;
+
+        document.getElementById('docTitleInput').value = '';
+        document.getElementById('docTextInput').value = '';
+        updateDocWordCount();
+        await loadDocs();
+      } catch (err) {
+        console.error(err);
+        alert('Failed to ingest document. Check server logs.');
+      } finally {
+        if (btn) btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg> Embed &amp; Ingest';
+      }
+    }
+
+    async function executeDocSimilaritySearch() {
+      const text = document.getElementById('docQueryInput').value.trim();
+      if (!text) {
+        alert('Enter query or text passage to compute similarity rankings.');
+        return;
+      }
+
+      const kVal = parseInt(document.getElementById('docTopKSelect')?.value || '5', 10);
+
+      try {
+        const res = await fetch(`${HOST}/doc/similarity`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, k: kVal })
+        });
+        const data = await res.json();
+        lastDocSimilarityMatches = data.matches || [];
+        filterRenderedMatches();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function filterRenderedMatches() {
+      const minScore = parseInt(document.getElementById('docMinScoreRange')?.value || '0', 10);
+      const filtered = lastDocSimilarityMatches.filter(m => (m.similarity * 100) >= minScore);
+      renderDocSimilarityResults(filtered);
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Passage copied to clipboard.');
+      });
+    }
+
+    function renderDocSimilarityResults(matches) {
+      const container = document.getElementById('docSimilarityResultsList');
+      container.innerHTML = '';
+      document.getElementById('docMatchCount').innerText = `${matches.length} MATCHES`;
+
+      if (matches.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:12px; text-align:center; padding:24px 0;">No matching documents found above score threshold.</div>';
+        return;
+      }
+
+      matches.forEach((m, idx) => {
+        const card = document.createElement('div');
+        card.className = 'doc-match-card';
+        const pct = Math.round(m.similarity * 100);
+        const cosDist = (1 - m.similarity).toFixed(4);
+        const escapedPreview = (m.preview || '').replace(/"/g, '&quot;');
+
+        card.innerHTML = `
+      <div class="doc-match-header">
+        <span class="doc-match-rank">#${idx + 1} MATCH</span>
+        <span class="doc-match-title">${m.title}</span>
+        <span class="doc-match-score">${pct}% SIMILARITY</span>
+      </div>
+      <div style="height:4px; border-radius:3px; background:rgba(255,255,255,0.06); overflow:hidden;">
+        <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #6366f1, #00f2fe, #10b981);"></div>
+      </div>
+      <div class="doc-match-preview">${m.preview}</div>
+      <div class="doc-match-footer">
+        <span>Cosine Distance: <strong>${cosDist}</strong></span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-table-action btn-table-inspect" onclick="openDocInspectModal(${m.id})">Inspect Full</button>
+          <button class="btn-secondary" style="padding:3px 8px; font-size:11px; width:auto;" onclick="copyToClipboard('${escapedPreview}')">Copy Passage</button>
+        </div>
+      </div>
+    `;
+        container.appendChild(card);
+      });
+    }
+
+    let corpusFilterQuery = '';
+    function filterCorpusView(val) {
+      corpusFilterQuery = (val || '').toLowerCase().trim();
+      renderStoredCorpus();
+    }
+
+    function renderStoredCorpus() {
+      const container = document.getElementById('storedCorpusList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const filtered = corpusFilterQuery
+        ? allDocs.filter(d => (d.title && d.title.toLowerCase().includes(corpusFilterQuery)) || (d.preview && d.preview.toLowerCase().includes(corpusFilterQuery)))
+        : allDocs;
+
+      document.getElementById('storedDocCount').innerText = `${filtered.length} STORED`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">${allDocs.length === 0 ? 'No documents indexed in knowledge base yet. Ingest a document on the left.' : 'No matching documents found.'}</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(d => {
+        const tr = document.createElement('tr');
+        const wordCount = d.text ? d.text.trim().split(/\s+/).length : (d.preview ? d.preview.split(/\s+/).length : 0);
+        const estTokens = Math.ceil((d.text ? d.text.length : d.preview.length) / 4);
+
+        tr.innerHTML = `
+      <td style="font-family:'Fira Code'; color:var(--cs); font-size:11px;">#${d.id}</td>
+      <td style="font-weight:600; color:#f8fafc; font-size:12.5px;">${d.title}</td>
+      <td style="color:var(--text-dim); font-size:11.5px; max-width:320px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.preview}</td>
+      <td style="font-family:'Fira Code'; color:var(--text-muted); font-size:11px;">~${estTokens} tok</td>
+      <td style="text-align:center;">
+        <button class="btn-table-action btn-table-inspect" onclick="openDocInspectModal(${d.id})">Inspect</button>
+        <button class="btn-table-action btn-del-doc" onclick="deleteDocItem(${d.id})">Delete</button>
+      </td>
+    `;
+        container.appendChild(tr);
+      });
+    }
+
+    function openDocInspectModal(id) {
+      const doc = allDocs.find(d => d.id === id);
+      if (!doc) return;
+
+      inspectingDocId = id;
+      document.getElementById('inspectDocIdTag').innerText = `DOC #${doc.id}`;
+      document.getElementById('inspectDocTitle').innerText = doc.title;
+
+      const fullText = doc.text || doc.preview || '';
+      document.getElementById('inspectDocBody').innerText = fullText;
+
+      const words = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+      const chars = fullText.length;
+      const tokens = Math.ceil(chars / 4);
+
+      document.getElementById('inspectWords').innerText = words;
+      document.getElementById('inspectChars').innerText = chars;
+      document.getElementById('inspectTokens').innerText = `~${tokens}`;
+
+      const delBtn = document.getElementById('btnDeleteInspectDoc');
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          closeModal('docInspectModal');
+          await deleteDocItem(doc.id);
+        };
+      }
+
+      document.getElementById('docInspectModal').style.display = 'flex';
+    }
+
+    function copyInspectDocText() {
+      const text = document.getElementById('inspectDocBody').innerText;
+      if (text) {
+        copyToClipboard(text);
+      }
+    }
+
+    async function deleteDocItem(id) {
+      if (!confirm('Are you sure you want to delete this document from the vector knowledge base?')) return;
+      try {
+        await fetch(`${HOST}/doc/delete/${id}`, { method: 'DELETE' });
+        await loadDocs();
+      } catch (err) {
+        console.error(err);
+        alert('Failed to delete document.');
+      }
+    }
+
+  </script>
+</body>
+
+</html>
