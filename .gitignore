@@ -1,0 +1,14 @@
+# Build and local runtime output
+/build/
+*.o
+*.exe
+*.dll
+*.log
+*.vdb
+*.wal
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
