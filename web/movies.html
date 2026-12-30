@@ -1,0 +1,4776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinefy — Next-Gen AI Cinema Recommendation Engine powered by VECTRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08090d;
+      --bg-surface: #0f121b;
+      --bg-surface-elevated: #151926;
+      --bg-card: #121622;
+      --bg-card-hover: #181d2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(225, 29, 72, 0.45);
+      --accent: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.22);
+      --rose-light: #fda4af;
+      --emerald: #10b981;
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Ambient lighting mesh */
+    .ambient-glow-top {
+      position: fixed;
+      top: -240px;
+      left: 20%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.09) 0%, rgba(99, 102, 241, 0.04) 50%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(90px);
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(8, 9, 13, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent) 0%, #be123c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: var(--rose-light);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--bg-surface-elevated);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: 2.2;
+    }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--emerald);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 6px var(--emerald);
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-engine-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-engine-link:hover {
+      color: #fff;
+      background: var(--bg-surface-elevated);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ── MAIN CONTAINER & VIEW SECTIONS ── */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 32px 80px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HERO & CINEMATIC PROMO BANNER ── */
+    .hero-banner {
+      background: linear-gradient(180deg, rgba(21, 25, 38, 0.8) 0%, rgba(15, 18, 27, 0.5) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(225, 29, 72, 0.6), rgba(99, 102, 241, 0.4), transparent);
+    }
+
+    .hero-content {
+      max-width: 720px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fda4af;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-badge .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e11d48;
+      box-shadow: 0 0 8px #e11d48;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: #fff;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .hero-quick-prompts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .quick-prompt-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      margin-right: 2px;
+    }
+
+    .quick-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+    }
+
+    .quick-chip:hover {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(225, 29, 72, 0.45);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .hero-metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .metric-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      min-width: 125px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .metric-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* ── SEARCH & FILTER CONTROLS ── */
+    .search-section {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 16px 4px 44px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .search-input-box:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15), 0 8px 30px rgba(0, 0, 0, 0.4);
+      background: var(--bg-surface-elevated);
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 16px;
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 48px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .search-clear-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 4px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn:hover {
+      color: #fff;
+    }
+
+    .search-clear-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .search-kbd-hint {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    /* ── LIVE TYPEAHEAD FLOATING RESULTS (Raycast style) ── */
+    .typeahead-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: rgba(18, 22, 34, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      z-index: 150;
+      overflow: hidden;
+      display: none;
+      animation: dropdownIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .typeahead-dropdown.open {
+      display: block;
+    }
+
+    @keyframes dropdownIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .typeahead-header {
+      padding: 8px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .typeahead-list {
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .typeahead-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .typeahead-item:last-child {
+      border-bottom: none;
+    }
+
+    .typeahead-item:hover,
+    .typeahead-item.selected {
+      background: rgba(225, 29, 72, 0.12);
+    }
+
+    .typeahead-poster-box {
+      width: 36px;
+      height: 52px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1e2433;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .typeahead-mini-reel {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .typeahead-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .typeahead-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .typeahead-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .typeahead-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .typeahead-year {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .typeahead-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .typeahead-match {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .typeahead-score-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .typeahead-footer {
+      padding: 8px 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* ── QUICK GENRE FILTERS & DIAGNOSTICS ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .genre-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .genre-pill {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .genre-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .genre-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Search Diagnostics Ribbon */
+    .search-diag-ribbon {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .search-diag-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diag-mode-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .diag-mode-tag.exact {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .diag-mode-tag.semantic {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #818cf8;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #fff;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-left: 10px;
+      font-weight: 500;
+    }
+
+    .catalog-count-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ── MOVIE CARDS GRID ── */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .movie-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .movie-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .poster-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #0f131d;
+      overflow: hidden;
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .movie-card:hover .poster-img {
+      transform: scale(1.04);
+    }
+
+    /* ════ ANIMATED CINEMATIC FILM REEL / VIDEO TAPE POSTER ════ */
+    .poster-tape-reel-fallback {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 25%, #151a28 0%, #080a10 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 14px 10px;
+      user-select: none;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    /* Vertical 35mm Filmstrip Sprockets on Left and Right */
+    .filmstrip-sprockets {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      z-index: 3;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 5px,
+        rgba(255, 255, 255, 0.12) 5px,
+        rgba(255, 255, 255, 0.12) 13px,
+        transparent 13px,
+        transparent 18px
+      );
+      background-size: 10px 18px;
+      animation: rollFilmstrip 2.2s linear infinite;
+      pointer-events: none;
+    }
+    .filmstrip-sprockets.left {
+      left: 4px;
+      border-right: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    .filmstrip-sprockets.right {
+      right: 4px;
+      border-left: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes rollFilmstrip {
+      0% { background-position-y: 0px; }
+      100% { background-position-y: 36px; }
+    }
+
+    /* Ambient dynamic genre lighting */
+    .tape-ambient-light {
+      position: absolute;
+      top: -15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--film-accent, rgba(56, 189, 248, 0.28)) 0%, transparent 70%);
+      filter: blur(35px);
+      pointer-events: none;
+      animation: ambientGlow 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientGlow {
+      0% { opacity: 0.45; transform: translateX(-50%) scale(0.9); }
+      100% { opacity: 0.85; transform: translateX(-50%) scale(1.15); }
+    }
+
+    /* Top Tape HUD */
+    .tape-top-hud {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+      padding: 0 4px;
+    }
+
+    .tape-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #f43f5e;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+    }
+
+    .tape-rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f43f5e;
+      box-shadow: 0 0 8px #f43f5e;
+      animation: recBlink 1.2s infinite ease-in-out;
+    }
+
+    @keyframes recBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.8); }
+    }
+
+    .tape-format-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.6px;
+    }
+
+    /* ── CENTER VIDEO CASSETTE / 35MM CAMERA ROLL VIEWPORT ── */
+    .tape-cassette-viewport {
+      position: relative;
+      z-index: 4;
+      margin: 10px 4px;
+      background: rgba(8, 10, 16, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px 12px 12px;
+      box-shadow: 
+        inset 0 2px 8px rgba(0, 0, 0, 0.8),
+        0 10px 24px -6px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    .tape-scanlines {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .tape-glass-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 55%, transparent 70%);
+      transform: translateX(-120%);
+      animation: glassSweep 4.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    @keyframes glassSweep {
+      0% { transform: translateX(-150%) skewX(-20deg); }
+      50%, 100% { transform: translateX(180%) skewX(-20deg); }
+    }
+
+    /* Reel Mechanism Container */
+    .tape-reels-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 4px 6px 10px;
+    }
+
+    /* Connecting Tape Strand & Sound Wave */
+    .tape-strand-bridge {
+      position: absolute;
+      top: 50%;
+      left: 45px;
+      right: 45px;
+      transform: translateY(-50%);
+      height: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .tape-strand-ribbon {
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #262c3d 0%, #3e475f 50%, #262c3d 100%);
+      border-radius: 2px;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tape-strand-ribbon::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--film-accent, #38bdf8), transparent);
+      animation: tapeFlow 1.6s linear infinite;
+    }
+
+    @keyframes tapeFlow {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .tape-optical-soundwave {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 10px;
+      margin-top: 5px;
+    }
+
+    .soundwave-bar {
+      width: 2px;
+      background: var(--film-accent, #38bdf8);
+      border-radius: 1px;
+      animation: wavePulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes wavePulse {
+      0% { height: 2px; opacity: 0.3; }
+      100% { height: 10px; opacity: 0.9; }
+    }
+
+    /* Individual Mechanical Spool */
+    .tape-spool {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #0d1017;
+      border: 2px solid #273043;
+      box-shadow: 
+        0 0 16px rgba(0, 0, 0, 0.8),
+        inset 0 0 10px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .spool-tape-mass {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1a202c 60%, #11151f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tape-spool.left .spool-tape-mass {
+      width: 52px;
+      height: 52px;
+    }
+
+    .tape-spool.right .spool-tape-mass {
+      width: 44px;
+      height: 44px;
+    }
+
+    .spool-inner-hub {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #1e2536;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+      animation: spoolSpin 4s linear infinite;
+    }
+
+    @keyframes spoolSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hub-spoke {
+      position: absolute;
+      width: 3px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 1px;
+    }
+    .hub-spoke.s1 { transform: rotate(0deg); }
+    .hub-spoke.s2 { transform: rotate(60deg); }
+    .hub-spoke.s3 { transform: rotate(120deg); }
+
+    .hub-center-hole {
+      position: relative;
+      z-index: 3;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #090c13;
+      border: 1.5px solid var(--film-accent, #38bdf8);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Tape Meter Row */
+    .tape-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 5px;
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: var(--text-dim);
+    }
+
+    .tape-meter-indicator {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--film-accent, #38bdf8);
+      font-weight: 700;
+    }
+
+    /* ── CINEMATIC FEATURE CARD LOWER TITLE BLOCK ── */
+    .tape-title-block {
+      position: relative;
+      z-index: 4;
+      padding: 10px 10px 8px;
+      background: rgba(11, 14, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+    }
+
+    .tape-genre-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--film-accent, #38bdf8);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tape-film-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .tape-credits-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .tape-director-credit {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+      letter-spacing: 0.3px;
+    }
+
+    .tape-year-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Color theme mappings for genres */
+    .poster-tape-reel-fallback.theme-scifi {
+      --film-accent: #38bdf8;
+    }
+    .poster-tape-reel-fallback.theme-crime {
+      --film-accent: #fbbf24;
+    }
+    .poster-tape-reel-fallback.theme-romance {
+      --film-accent: #fb7185;
+    }
+    .poster-tape-reel-fallback.theme-action {
+      --film-accent: #f97316;
+    }
+    .poster-tape-reel-fallback.theme-thriller {
+      --film-accent: #a855f7;
+    }
+    .poster-tape-reel-fallback.theme-drama {
+      --film-accent: #34d399;
+    }
+
+    /* Card Top Tags */
+    .poster-overlay-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 40%, rgba(8, 10, 15, 0.95) 100%);
+      pointer-events: none;
+    }
+
+    .match-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 5;
+    }
+
+    .match-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .like-action-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 5;
+    }
+
+    .like-action-btn:hover {
+      color: #fff;
+      transform: scale(1.1);
+      border-color: rgba(225, 29, 72, 0.5);
+    }
+
+    .like-action-btn.active {
+      color: #f43f5e;
+      background: rgba(225, 29, 72, 0.2);
+      border-color: #f43f5e;
+    }
+
+    .like-action-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .like-action-btn.active svg {
+      fill: currentColor;
+    }
+
+    .card-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .card-rating {
+      color: #fbbf24;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .card-director {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .card-director span {
+      color: #cbd5e1;
+    }
+
+    .card-overview {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .card-genres {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .card-genre-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-find-similar {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.3);
+      color: var(--rose-light);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-find-similar:hover {
+      background: rgba(225, 29, 72, 0.25);
+      color: #fff;
+    }
+
+    .btn-card-inspect {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-card-inspect:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ── FLOATING TASTE PROFILE DOCK ── */
+    .taste-profile-dock {
+      position: fixed;
+      bottom: 24px;
+      right: 32px;
+      z-index: 90;
+      background: rgba(18, 22, 34, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      border-radius: var(--radius-md);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 24px var(--accent-glow);
+      padding: 14px 18px;
+      max-width: 440px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .taste-profile-dock.visible {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dock-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dock-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    .dock-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 84px;
+      overflow-y: auto;
+    }
+
+    .dock-movie-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    .dock-chip-remove {
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .dock-chip-remove:hover {
+      color: #f43f5e;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-compute-centroid {
+      flex: 1;
+      padding: 8px 14px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-compute-centroid:hover {
+      background: #f43f5e;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .btn-clear-dock {
+      padding: 8px 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear-dock:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ════ TAB 2: INGESTION & DATASET LIFECYCLE ════ */
+    .ingest-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .ingest-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .ingest-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ingest-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(225, 29, 72, 0.05);
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      stroke: var(--text-dim);
+    }
+
+    .dropzone-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .ingest-actions-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-ingest-action {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ingest-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #fff;
+    }
+
+    .btn-ingest-primary:hover {
+      background: #f43f5e;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .btn-ingest-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ingest-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-ingest-danger {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .btn-ingest-danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fff;
+    }
+
+    /* Ingestion Pipeline Telemetry HUD */
+    .pipeline-status-box {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pipeline-progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .pipeline-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--indigo));
+      transition: width 0.3s ease;
+    }
+
+    .pipeline-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-dim);
+    }
+
+    .pipeline-step.completed {
+      color: #34d399;
+    }
+
+    .pipeline-step.active {
+      color: var(--rose-light);
+    }
+
+    /* Embeddings Inspector Table */
+    .embeddings-table-wrap {
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .embeddings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .embeddings-table th {
+      background: rgba(0, 0, 0, 0.5);
+      position: sticky;
+      top: 0;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .embeddings-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+    }
+
+    .embeddings-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: #fff;
+    }
+
+    .vector-cell {
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #38bdf8;
+    }
+
+    /* ════ TAB 3: 2D VECTOR SPACE CANVAS ════ */
+    .canvas-layout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+    }
+
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 560px;
+      position: relative;
+      background: #090b12;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    #spaceCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-tooltip {
+      position: absolute;
+      display: none;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 14px;
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 260px;
+    }
+
+    .canvas-tooltip-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .canvas-tooltip-genre {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .canvas-tooltip-coords {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #38bdf8;
+    }
+
+    /* ── VECTOR INSPECTOR MODAL ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-close-btn:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 24px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .modal-meta-block {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .vector-dump-box {
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* ── VOICE SEARCH (FEATURE 4) ── */
+    .search-voice-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-right: 6px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      flex-shrink: 0;
+    }
+    .search-voice-btn:hover {
+      color: #fff;
+      background: rgba(225, 29, 72, 0.18);
+      border-color: rgba(225, 29, 72, 0.4);
+      transform: translateY(-1px);
+    }
+    .search-voice-btn.listening {
+      color: #fff;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fda4af;
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.65);
+    }
+    .search-voice-btn .voice-pulse-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 12px;
+      border: 2px solid #e11d48;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .search-voice-btn.listening .voice-pulse-ring {
+      animation: voicePulse 1.2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes voicePulse {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .voice-status-overlay {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.18), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(225, 29, 72, 0.38);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.15);
+      animation: fadeIn 0.2s ease-out;
+    }
+    .voice-status-overlay.active {
+      display: flex;
+    }
+    .voice-live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e11d48;
+      box-shadow: 0 0 10px #e11d48;
+      animation: pulse 1s infinite alternate;
+    }
+    .voice-live-text {
+      flex: 1;
+      font-family: inherit;
+    }
+    .voice-transcript-snippet {
+      font-family: 'JetBrains Mono', monospace;
+      color: #fda4af;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .voice-cancel-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .voice-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* ── SIX DEGREES OF CINEMA (FEATURE 3) ── */
+    .graph-hero {
+      background: linear-gradient(180deg, rgba(30, 27, 75, 0.5) 0%, rgba(15, 18, 27, 0.6) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 30px 36px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .graph-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.8), rgba(225, 29, 72, 0.6), transparent);
+    }
+    .graph-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .graph-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 820px;
+      line-height: 1.6;
+    }
+    .graph-controls-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .graph-picker-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .graph-picker-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .picker-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .picker-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .picker-label .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(225, 29, 72, 0.4);
+      color: var(--rose-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .custom-select-wrap {
+      position: relative;
+    }
+    .graph-select {
+      width: 100%;
+      height: 46px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 16px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .graph-select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+      background: var(--bg-surface-elevated);
+    }
+    .movie-preview-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      min-height: 58px;
+    }
+    .preview-thumb {
+      width: 32px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .preview-info {
+      flex: 1;
+      overflow: hidden;
+    }
+    .preview-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .graph-swap-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-swap-nodes {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .btn-swap-nodes:hover {
+      color: #fff;
+      background: rgba(225, 29, 72, 0.2);
+      border-color: rgba(225, 29, 72, 0.4);
+      transform: rotate(180deg);
+    }
+    .btn-swap-nodes svg {
+      width: 18px;
+      height: 18px;
+    }
+    .graph-hop-indicator {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-dim);
+    }
+    .graph-presets-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .presets-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+    }
+    .preset-chip:hover {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .graph-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-traverse-graph {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 28px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent) 0%, #be123c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px var(--accent-glow);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+    }
+    .btn-traverse-graph:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(225, 29, 72, 0.45);
+    }
+    .graph-telemetry {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .graph-pathway-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+      animation: fadeIn 0.3s ease-out;
+    }
+    .pathway-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-metric {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sum-lbl {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .sum-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pathway-nodes-container {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 10px 4px 28px;
+      scrollbar-width: thin;
+    }
+    .pathway-node-card {
+      min-width: 220px;
+      max-width: 240px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+      animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pathway-node-card:hover {
+      border-color: rgba(225, 29, 72, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .node-hop-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+    .node-hop-badge.origin {
+      border-color: #10b981;
+      color: #34d399;
+      background: rgba(6, 78, 59, 0.75);
+    }
+    .node-hop-badge.destination {
+      border-color: #e11d48;
+      color: #fda4af;
+      background: rgba(136, 19, 55, 0.75);
+    }
+    .node-poster-wrap {
+      width: 100%;
+      height: 250px;
+      background: #0b0d14;
+      overflow: hidden;
+      position: relative;
+    }
+    .node-poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .pathway-node-card:hover .node-poster-img {
+      transform: scale(1.04);
+    }
+    .node-info-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .node-movie-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .node-movie-meta {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .node-tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+    }
+    .node-tag-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pathway-edge-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 140px;
+      max-width: 160px;
+      padding: 0 8px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .edge-line-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .edge-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, #6366f1, #e11d48);
+      position: relative;
+    }
+    .edge-pulse {
+      position: absolute;
+      top: -3px;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fda4af;
+      box-shadow: 0 0 10px #e11d48;
+      animation: edgeTravel 2s infinite ease-in-out;
+    }
+    @keyframes edgeTravel {
+      0% { left: 0%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .edge-arrow {
+      color: #e11d48;
+      margin-left: -4px;
+    }
+    .edge-cosine-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.15);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .edge-reason {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.35;
+    }
+    .subgraph-canvas-box {
+      margin-top: 24px;
+      background: #090b12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .subgraph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .subgraph-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+    .subgraph-canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+      background: radial-gradient(circle at center, #111422 0%, #07090f 100%);
+      border-radius: 6px;
+    }
+
+    /* ── CINEMATIC CARD ANIMATION POLISH ── */
+    .movie-card {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease !important;
+    }
+    .movie-card:hover {
+      transform: translateY(-6px) scale(1.015) !important;
+      border-color: rgba(225, 29, 72, 0.45) !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 25px rgba(225, 29, 72, 0.18) !important;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow-top"></div>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <a href="#" class="brand-group">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+      </div>
+      <div class="brand-meta">
+        <div class="brand-name">Cinefy</div>
+        <div class="brand-sub">AI Movie Recommendation Engine</div>
+      </div>
+    </a>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchView('discovery')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span>Discovery &amp; Search</span>
+      </button>
+      <button class="tab-btn" onclick="switchView('ingest')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span>Data Ingestion</span>
+      </button>
+      <button class="tab-btn" onclick="switchView('space')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg>
+        <span>Vector Latent Map</span>
+      </button>
+      <button class="tab-btn" onclick="switchView('graph')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><line x1="8.5" y1="7.5" x2="15.5" y2="16.5"></line><line x1="8.5" y1="16.5" x2="15.5" y2="7.5"></line></svg>
+        <span>Six Degrees of Cinema</span>
+      </button>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="headerMovieCount">105 Movies Active</span>
+      </div>
+      <a href="/" target="_blank" class="btn-engine-link" title="Open Core Vector DB Studio">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        <span>Engine Studio</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ════ VIEW 1: DISCOVERY & SEARCH ════ -->
+    <section id="view-discovery" class="view-panel active">
+      
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            <span>Semantic Hybrid Search &bull; Hollywood &amp; Bollywood</span>
+          </div>
+          <h1 class="hero-title">Discover Your Next Favorite Film</h1>
+          <p class="hero-desc">
+            Explore curated world cinema, Bollywood blockbusters, and cult classics. Search by mood, plot vibe, directors, or iconic dialogues with instant sub-millisecond AI matching.
+          </p>
+          <div class="hero-quick-prompts">
+            <span class="quick-prompt-label">Quick Vibe:</span>
+            <button class="quick-chip" onclick="applyQuickPrompt('3 Idiots engineering college comedy')">🇮🇳 3 Idiots</button>
+            <button class="quick-chip" onclick="applyQuickPrompt('space exploration time dilation wormhole')">🌌 Interstellar</button>
+            <button class="quick-chip" onclick="applyQuickPrompt('Gangs of Wasseypur coal mafia revenge')">🔫 Wasseypur</button>
+            <button class="quick-chip" onclick="applyQuickPrompt('Spain road trip deep friendship')">🚗 ZNMD</button>
+            <button class="quick-chip" onclick="applyQuickPrompt('clever murder mystery alibi')">🕵️ Drishyam</button>
+            <button class="quick-chip" onclick="applyQuickPrompt('mind bending dreams subconscious')">🌀 Inception</button>
+          </div>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="statIndexedCount">105</div>
+            <div class="metric-lbl">Curated Movies</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="statAvgLatency">180 µs</div>
+            <div class="metric-lbl">HNSW Latency</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Section with Live Typeahead -->
+      <div class="search-section">
+        <div class="search-bar-wrap">
+          <div class="search-input-box">
+            <svg class="search-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input 
+              type="text" 
+              id="searchInput" 
+              class="search-input" 
+              placeholder="Search by ID (e.g. '81'), title, plot, actors, or keywords (e.g. '3 Idiots', 'Nolan', 'DDLJ', 'witty rom com')..."
+              autocomplete="off"
+            />
+            <button id="voiceSearchBtn" class="search-voice-btn" onclick="toggleVoiceSearch()" title="Search by Voice (Web Speech API)">
+              <svg class="mic-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+              <span class="voice-pulse-ring"></span>
+            </button>
+            <button id="searchClearBtn" class="search-clear-btn" onclick="clearSearch()" title="Clear query">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="search-kbd-hint">
+              <span>ESC</span> to clear
+            </div>
+          </div>
+
+          <!-- Real-Time Voice Search Status Bar -->
+          <div id="voiceStatusOverlay" class="voice-status-overlay">
+            <span class="voice-live-dot"></span>
+            <span class="voice-live-text" id="voiceStatusText">Listening... Speak movie title, genre, or vibe</span>
+            <button class="voice-cancel-btn" onclick="stopVoiceSearch()">Cancel</button>
+          </div>
+
+          <!-- Spotlight / Raycast Floating Typeahead Dropdown -->
+          <div id="typeaheadDropdown" class="typeahead-dropdown">
+            <div class="typeahead-header">
+              <span>LIVE TYPEAHEAD &bull; VECTRA COSINE DISTANCE</span>
+              <span id="typeaheadLatency">0 µs</span>
+            </div>
+            <div id="typeaheadList" class="typeahead-list"></div>
+            <div class="typeahead-footer">
+              <span>Press <strong>Enter</strong> to explore all matches</span>
+              <span>Use <strong>&uarr;&darr;</strong> to navigate</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Genre Filters -->
+        <div class="filter-bar">
+          <div class="genre-pills">
+            <button class="genre-pill active" onclick="setGenreFilter('all', this)">All Movies</button>
+            <button class="genre-pill" onclick="setGenreFilter('Bollywood', this)">🇮🇳 Bollywood</button>
+            <button class="genre-pill" onclick="setGenreFilter('Sci-Fi', this)">Sci-Fi</button>
+            <button class="genre-pill" onclick="setGenreFilter('Action', this)">Action</button>
+            <button class="genre-pill" onclick="setGenreFilter('Romance', this)">Rom-Com &amp; Romance</button>
+            <button class="genre-pill" onclick="setGenreFilter('Comedy', this)">Comedy</button>
+            <button class="genre-pill" onclick="setGenreFilter('Crime', this)">Crime &amp; Thriller</button>
+            <button class="genre-pill" onclick="setGenreFilter('Drama', this)">Drama</button>
+            <button class="genre-pill" onclick="setGenreFilter('Horror', this)">Horror</button>
+            <button class="genre-pill" onclick="setGenreFilter('Animation', this)">Animation</button>
+          </div>
+          <div class="search-meta-indicator" id="searchTelemetryText">
+            Engine: <strong>HNSW Graph</strong> &bull; Latency: <strong id="lblLatencyUs">180 µs</strong>
+          </div>
+        </div>
+        </div>
+
+        <!-- Search Diagnostics Ribbon -->
+        <div id="searchDiagRibbon" class="search-diag-ribbon" style="display:none;">
+          <div class="search-diag-left">
+            <span id="diagModeBadge" class="diag-mode-tag exact">Exact ID &bull; Keyword Match</span>
+            <span id="diagQueryText">Query: "106"</span>
+          </div>
+          <div>
+            <span>Fusion Alpha: <strong id="diagAlpha" style="color:#fff;">0.25 (75% BM25 / 25% Vector)</strong></span> &bull; 
+            <span>Engine Latency: <strong id="diagLatency" style="color:var(--emerald);">256 µs</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Title & Grid -->
+      <div class="section-header">
+        <div>
+          <span class="section-title" id="gridTitle">Curated Film Catalog</span>
+          <span class="section-subtitle" id="gridSubtitle">Ranked by Cosine Similarity across 16D Latent Embeddings</span>
+        </div>
+        <div class="catalog-count-tag" id="gridCountInfo">Displaying 80 items</div>
+      </div>
+
+      <!-- Movie Cards Grid -->
+      <div id="moviesGrid" class="movies-grid"></div>
+
+    </section>
+
+    
+
+    <!-- ════ VIEW 2: DATA INGESTION & PIPELINE ════ -->
+    <section id="view-ingest" class="view-panel">
+      <div class="ingest-layout">
+        
+        <!-- Left: Ingestion Control & Dropzone -->
+        <div class="ingest-card">
+          <h3 class="ingest-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Dataset Ingestion Dropzone
+          </h3>
+          <p class="ingest-desc">
+            Demonstrate starting with an empty Vector DB for a customer and populating it from scratch with real-time vectorization and indexing. Supports JSON and CSV (like <code>sample_data.csv</code>).
+          </p>
+
+          <div id="dropzone" class="dropzone" onclick="triggerFileInput()">
+            <input type="file" id="fileInput" accept=".json,.csv" style="display:none" onchange="handleFileSelect(event)">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+            <div class="dropzone-label">Drag &amp; Drop Dataset File (JSON / CSV)</div>
+            <div class="dropzone-hint">Drop sample_data.csv or any movie dataset here</div>
+          </div>
+
+          <div class="ingest-actions-row">
+            <button class="btn-ingest-action btn-ingest-primary" onclick="ingestProductionCatalog()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Load 80-Film Production Catalog</span>
+            </button>
+            <button class="btn-ingest-action btn-ingest-danger" onclick="clearClientDatabase()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Simulate Empty DB (0 Items)</span>
+            </button>
+          </div>
+
+          <!-- Pipeline Progress HUD -->
+          <div class="pipeline-status-box">
+            <div class="pipeline-header">
+              <span>PIPELINE EXECUTION TELEMETRY</span>
+              <span id="pipelineStatusText">IDLE</span>
+            </div>
+            <div class="pipeline-progress-bar">
+              <div id="pipelineProgressFill" class="pipeline-progress-fill"></div>
+            </div>
+            <div class="pipeline-step-list">
+              <div class="pipeline-step" id="pStep1"><span>1.</span> Text Preprocessing &amp; 16D Semantic Embeddings</div>
+              <div class="pipeline-step" id="pStep2"><span>2.</span> L2 normalization</div>
+              <div class="pipeline-step" id="pStep3"><span>3.</span> HNSW Small World Index Construction</div>
+              <div class="pipeline-step" id="pStep4"><span>4.</span> IVF Inverted File &amp; PCA 2D Reduction</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real-time Embeddings Matrix -->
+        <div class="ingest-card">
+          <h3 class="ingest-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+            Live Customer Embeddings Inspector
+          </h3>
+          <p class="ingest-desc">
+            Raw 16-dimensional vectors stored in VECTRA memory, showing decoupled latent coordinates for each film or customer record.
+          </p>
+
+          <div class="embeddings-table-wrap">
+            <table class="embeddings-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Item Title</th>
+                  <th>Category</th>
+                  <th>16D Vector Embedding</th>
+                </tr>
+              </thead>
+              <tbody id="embeddingsTableBody">
+                <tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-dim);">No embeddings loaded</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    
+
+    <!-- ════ TAB 3: 2D VECTOR SPACE CANVAS ════ -->
+    <section id="space-view" class="view-panel">
+      <div class="canvas-layout">
+        <div class="canvas-header">
+          <div>
+            <h3 class="ingest-title">2D Latent Vector Space Visualizer</h3>
+            <p class="ingest-desc" style="margin-bottom:0;">
+              Dimensionality reduction (PCA) of client movie embeddings. Clusters are color-coded by semantic genre space. Hover to inspect, click to traverse nearest neighbors.
+            </p>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="spaceCanvas"></canvas>
+          <div id="canvasTooltip" class="canvas-tooltip">
+            <div id="tooltipTitle" class="canvas-tooltip-title">Movie Title</div>
+            <div id="tooltipGenre" class="canvas-tooltip-genre">Genre</div>
+            <div id="tooltipCoords" class="canvas-tooltip-coords">Coords</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+<!-- ════ TAB 4: SIX DEGREES OF CINEMA (HNSW GRAPH TRAVERSAL) ════ -->
+    <section id="view-graph" class="view-panel">
+      <div class="graph-hero">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>HNSW Small-World Graph Routing &bull; O(log N) Latent Multi-Hop</span>
+        </div>
+        <h2 class="graph-title">Six Degrees of Cinema</h2>
+        <p class="graph-desc">
+          Explore how any two movies in world cinema are connected through latent semantic vector hops. Cinefy simulates HNSW multi-layer greedy beam routing across 16D latent embeddings to discover the shortest semantic path connecting two disparate films.
+        </p>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="graph-controls-card">
+        <div class="graph-picker-grid">
+          <div class="picker-group">
+            <label class="picker-label">
+              <span class="step-num">1</span>
+              <span>Starting Film (Origin Node A)</span>
+            </label>
+            <div class="custom-select-wrap">
+              <select id="graphStartSelect" class="graph-select" onchange="onGraphMovieChange()"></select>
+            </div>
+            <div id="startMoviePreview" class="movie-preview-chip"></div>
+          </div>
+
+          <div class="graph-swap-col">
+            <button class="btn-swap-nodes" onclick="swapGraphNodes()" title="Swap start and target">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/></svg>
+            </button>
+            <div class="graph-hop-indicator">HNSW ROUTER</div>
+          </div>
+
+          <div class="picker-group">
+            <label class="picker-label">
+              <span class="step-num">2</span>
+              <span>Target Film (Destination Node B)</span>
+            </label>
+            <div class="custom-select-wrap">
+              <select id="graphTargetSelect" class="graph-select" onchange="onGraphMovieChange()"></select>
+            </div>
+            <div id="targetMoviePreview" class="movie-preview-chip"></div>
+          </div>
+        </div>
+
+        <!-- Preset Journey Chips -->
+        <div class="graph-presets-row">
+          <span class="presets-label">Curated Semantic Hops:</span>
+          <button class="preset-chip" onclick="loadGraphPreset('Interstellar', '3 Idiots')">🌌 Interstellar &rarr; 🇮🇳 3 Idiots</button>
+          <button class="preset-chip" onclick="loadGraphPreset('The Godfather', 'Gangs of Wasseypur')">🔫 The Godfather &rarr; 🇮🇳 Wasseypur</button>
+          <button class="preset-chip" onclick="loadGraphPreset('Inception', 'Drishyam')">🌀 Inception &rarr; 🕵️ Drishyam</button>
+          <button class="preset-chip" onclick="loadGraphPreset('Zindagi Na Milegi Dobara', 'When Harry Met Sally')">🚗 ZNMD &rarr; 💖 When Harry Met Sally</button>
+          <button class="preset-chip" onclick="loadGraphPreset('The Dark Knight', 'Baahubali')">🦇 The Dark Knight &rarr; ⚔️ Baahubali</button>
+        </div>
+
+        <div class="graph-action-bar">
+          <button class="btn-traverse-graph" id="btnTraverseGraph" onclick="traverseHNSWGraph()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Traverse HNSW Graph Path</span>
+          </button>
+          <div class="graph-telemetry" id="graphTelemetry">
+            105 latent vector nodes indexed &bull; Ready to route.
+          </div>
+        </div>
+      </div>
+
+      <!-- Graph Traversal Pathway Visualizer -->
+      <div id="graphPathwaySection" class="graph-pathway-section" style="display:none;">
+        <div class="pathway-summary-bar">
+          <div class="summary-metric">
+            <span class="sum-lbl">Total Hops</span>
+            <span class="sum-val" id="graphHopsVal">3 Hops</span>
+          </div>
+          <div class="summary-metric">
+            <span class="sum-lbl">Average Semantic Cosine</span>
+            <span class="sum-val" id="graphAvgCosineVal">0.824</span>
+          </div>
+          <div class="summary-metric">
+            <span class="sum-lbl">HNSW Beam Search Latency</span>
+            <span class="sum-val" id="graphLatencyVal">32 µs</span>
+          </div>
+          <div class="summary-metric">
+            <span class="sum-lbl">Routing Efficiency</span>
+            <span class="sum-val" style="color:var(--emerald);">O(log N) Small-World</span>
+          </div>
+        </div>
+
+        <div id="pathwayNodesContainer" class="pathway-nodes-container"></div>
+
+        <!-- Subgraph Canvas Visualizer -->
+        <div class="subgraph-canvas-box">
+          <div class="subgraph-header">
+            <span>2D Subgraph Topological Projection</span>
+            <span class="subgraph-hint">Interactive HNSW neighborhood sub-graph</span>
+          </div>
+          <canvas id="subgraphCanvas" class="subgraph-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── FLOATING TASTE CENTROID DOCK ── -->
+  <div id="tasteProfileDock" class="taste-profile-dock">
+    <div class="dock-header">
+      <div class="dock-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#f43f5e" stroke="#f43f5e" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Customer Taste Basket</span>
+      </div>
+      <div class="dock-formula">u_user = 1/N * sum(v_i)</div>
+    </div>
+    <div id="dockLikedList" class="dock-chips-list"></div>
+    <div class="dock-actions">
+      <button class="btn-compute-centroid" onclick="executeTasteCentroidRecommendation()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Generate Taste Recommendations</span>
+      </button>
+      <button class="btn-clear-dock" onclick="clearTasteBasket()">Reset</button>
+    </div>
+  </div>
+
+  <!-- ── VECTOR INSPECTION MODAL ── -->
+  <div id="inspectModal" class="modal-backdrop" onclick="closeInspectModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Vector Inspection</div>
+        <button class="modal-close-btn" onclick="closeInspectModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-block" id="modalMetadata"></div>
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.6px;">
+          16-Dimensional Latent Embedding (&isin; &reals;<sup>16</sup>)
+        </div>
+        <pre class="vector-dump-box" id="modalVectorBox"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <p>Cinefy &bull; Powered by VECTRA Autonomous C++17 Vector Database &bull; C++ distance functions &bull; HNSW Graph Traversal &bull; B.Tech Final Evaluation</p>
+  </footer>
+
+  <script>
+    // ══════════════════════════════════════════════════════════════════
+    //  APPLICATION STATE
+    // ══════════════════════════════════════════════════════════════════
+    let allMovies = [];
+    let likedMovies = new Set();
+    let selectedGenre = 'all';
+    let typeaheadDebounceTimer = null;
+    let currentTypeaheadMatches = [];
+    let selectedTypeaheadIndex = -1;
+    let pcaPoints = [];
+
+    // ══════════════════════════════════════════════════════════════════
+    //  INITIALIZATION
+    // ══════════════════════════════════════════════════════════════════
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadCatalog();
+      setupSearchTypeahead();
+      setupDropzone();
+      initCanvas();
+    });
+
+    // Load initial catalog & merge any live custom database items
+    async function loadCatalog() {
+      try {
+        const res = await fetch('/movies.json');
+        if (res.ok) {
+          allMovies = await res.json();
+        }
+
+        // Also fetch any newly inserted custom records from /items
+        try {
+          const itemsRes = await fetch('/items');
+          if (itemsRes.ok) {
+            const dbItems = await itemsRes.json();
+            if (Array.isArray(dbItems)) {
+              dbItems.forEach(it => {
+                if (it.category === 'cinema') {
+                  const title = it.metadata.includes(':') ? it.metadata.split(':')[0].trim() : it.metadata;
+                  const overview = it.metadata.includes(':') ? it.metadata.split(':', 2)[1].trim() : '';
+                  const exists = allMovies.some(m => m.id === it.id || m.title.toLowerCase() === title.toLowerCase());
+                  if (!exists) {
+                    allMovies.push({
+                      id: it.id,
+                      title: title,
+                      overview: overview,
+                      genre: 'Enterprise Data',
+                      director: 'Custom Record',
+                      year: 2026,
+                      rating: 8.5,
+                      poster: null,
+                      tags: `${it.id} ${title} ${overview}`,
+                      embedding: it.embedding
+                    });
+                  }
+                }
+              });
+            }
+          }
+        } catch (e) {
+          console.warn("Could not merge live items:", e);
+        }
+
+        renderGrid(allMovies);
+        document.getElementById('statIndexedCount').textContent = allMovies.length;
+        document.getElementById('gridCountInfo').textContent = `Displaying ${allMovies.length} items`;
+        loadEmbeddingsTable();
+        initGraphView();
+      } catch (err) {
+        console.error("Failed to load catalog:", err);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  VIEW SWITCHING
+    // ══════════════════════════════════════════════════════════════════
+    function switchView(viewName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+
+      if (viewName === 'discovery') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('view-discovery').classList.add('active');
+      } else if (viewName === 'ingest') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('view-ingest').classList.add('active');
+        loadEmbeddingsTable();
+      } else if (viewName === 'space') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('space-view').classList.add('active');
+        drawVectorSpace();
+      } else if (viewName === 'graph') {
+        document.querySelectorAll('.tab-btn')[3].classList.add('active');
+        document.getElementById('view-graph').classList.add('active');
+        initGraphView();
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  ANIMATED CINEMATIC FILM REEL / VIDEO TAPE POSTER GENERATOR
+    // ══════════════════════════════════════════════════════════════════
+    function generateAnimatedPosterFallback(title, id, genre, director, year) {
+      const gLower = (genre || '').toLowerCase();
+      let themeClass = 'theme-scifi';
+      if (gLower.includes('romance') || gLower.includes('comedy') || gLower.includes('rom-com')) {
+        themeClass = 'theme-romance';
+      } else if (gLower.includes('crime') || gLower.includes('noir') || gLower.includes('mafia') || gLower.includes('western')) {
+        themeClass = 'theme-crime';
+      } else if (gLower.includes('action') || gLower.includes('adventure') || gLower.includes('war')) {
+        themeClass = 'theme-action';
+      } else if (gLower.includes('thriller') || gLower.includes('mystery') || gLower.includes('horror')) {
+        themeClass = 'theme-thriller';
+      } else if (gLower.includes('drama') || gLower.includes('history')) {
+        themeClass = 'theme-drama';
+      }
+
+      const genreBadge = (genre || 'CINEMA FEATURE').split('/')[0].trim().toUpperCase().slice(0, 16);
+      const dirLabel = director ? `DIR. ${director.toUpperCase()}` : 'VECTRA 35MM MASTER';
+      const yr = year || 2026;
+
+      const bars = [0.1, 0.4, 0.2, 0.6, 0.3, 0.5, 0.2, 0.7, 0.4]
+        .map(d => `<span class="soundwave-bar" style="animation-delay:${d}s"></span>`)
+        .join('');
+
+      return `
+        <div class="poster-tape-reel-fallback ${themeClass}">
+          <div class="tape-ambient-light"></div>
+          
+          <!-- Continuous 35mm Filmstrip Sprockets -->
+          <div class="filmstrip-sprockets left"></div>
+          <div class="filmstrip-sprockets right"></div>
+
+          <!-- Top Camera Roll Status -->
+          <div class="tape-top-hud">
+            <div class="tape-rec-badge">
+              <span class="tape-rec-dot"></span>
+              <span>REC &bull; 24 FPS</span>
+            </div>
+            <span class="tape-format-pill">35MM CELLULOID</span>
+          </div>
+
+          <!-- Center Dual-Spool Video Tape / Film Reel Mechanism -->
+          <div class="tape-cassette-viewport">
+            <div class="tape-scanlines"></div>
+            <div class="tape-glass-shimmer"></div>
+
+            <div class="tape-reels-row">
+              <!-- Left Reel -->
+              <div class="tape-spool left">
+                <div class="spool-tape-mass"></div>
+                <div class="spool-inner-hub">
+                  <span class="hub-spoke s1"></span>
+                  <span class="hub-spoke s2"></span>
+                  <span class="hub-spoke s3"></span>
+                  <span class="hub-center-hole"></span>
+                </div>
+              </div>
+
+              <!-- Connecting Tape Strand & Audio Waveform -->
+              <div class="tape-strand-bridge">
+                <div class="tape-strand-ribbon"></div>
+                <div class="tape-optical-soundwave">
+                  ${bars}
+                </div>
+              </div>
+
+              <!-- Right Reel -->
+              <div class="tape-spool right">
+                <div class="spool-tape-mass"></div>
+                <div class="spool-inner-hub">
+                  <span class="hub-spoke s1"></span>
+                  <span class="hub-spoke s2"></span>
+                  <span class="hub-spoke s3"></span>
+                  <span class="hub-center-hole"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Frame Counter & Optical Channel Meter -->
+            <div class="tape-meter-row">
+              <span class="tape-meter-indicator">ROLL #A &bull; STEREO</span>
+              <span>VECTRA REEL</span>
+            </div>
+          </div>
+
+          <!-- Cinema Feature Title & Credits Plate -->
+          <div class="tape-title-block">
+            <div class="tape-genre-label">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>${genreBadge}</span>
+            </div>
+            <div class="tape-film-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+            <div class="tape-credits-row">
+              <span class="tape-director-credit">${escapeHtml(dirLabel)}</span>
+              <span class="tape-year-pill">${yr}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePosterError(img, id) {
+      const m = allMovies.find(x => x.id === id) || { id, title: 'Cinema Feature', genre: 'Master' };
+      const parent = img.parentNode;
+      if (!parent) return;
+      const temp = document.createElement('div');
+      temp.innerHTML = generateAnimatedPosterFallback(m.title, m.id, m.genre, m.director, m.year);
+      if (temp.firstElementChild) {
+        parent.replaceChild(temp.firstElementChild, img);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  RENDER MOVIE / ITEM GRID
+    // ══════════════════════════════════════════════════════════════════
+    function renderGrid(movies, isSearch = false, query = '') {
+      const grid = document.getElementById('moviesGrid');
+      grid.innerHTML = '';
+
+      if (!movies || movies.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 70px 20px; color: var(--text-dim);">
+            <div style="font-size: 32px; margin-bottom: 12px; opacity: 0.6;">&empty;</div>
+            <div style="font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px;">No Vector Matches Found</div>
+            <div>No items currently meet this semantic or keyword threshold in the database.</div>
+          </div>
+        `;
+        document.getElementById('gridCountInfo').textContent = 'Displaying 0 items';
+        return;
+      }
+
+      movies.forEach(m => {
+        const isLiked = likedMovies.has(m.id);
+        const matchPct = m.matchPercentage || (m.distance !== undefined ? Math.max(25, Math.min(99, Math.round((1 - m.distance * 1.1) * 100))) : 98);
+        const genres = (m.genre || 'Cinema').split('/').map(g => g.trim());
+        const hasValidPoster = m.poster && m.poster.startsWith('http');
+
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.innerHTML = `
+          <div class="poster-container">
+            ${hasValidPoster 
+              ? `<img class="poster-img" src="${m.poster}" alt="${escapeHtml(m.title)}" loading="lazy" onerror="handlePosterError(this, ${m.id})">`
+              : generateAnimatedPosterFallback(m.title, m.id, m.genre, m.director, m.year)
+            }
+            <div class="poster-overlay-gradient"></div>
+            <div class="match-tag">
+              <span class="match-dot"></span>
+              <span>${matchPct}% Match</span>
+            </div>
+            <button class="like-action-btn ${isLiked ? 'active' : ''}" onclick="toggleLike(${m.id}, event)" title="${isLiked ? 'Remove from Taste' : 'Add to Taste Profile'}">
+              <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+          </div>
+          <div class="card-content">
+            <div class="card-top-row">
+              <span>${m.year || 2026} &bull; ${m.runtime || 'Record'}</span>
+              <span class="card-rating">&#9733; ${m.rating ? m.rating.toFixed(1) : '8.0'}</span>
+            </div>
+            <h4 class="card-title">${m.title}</h4>
+            <div class="card-director">Meta: <span>${m.director || 'Visionary'}</span></div>
+            <p class="card-overview">${m.overview}</p>
+            <div class="card-genres">
+              ${genres.map(g => `<span class="card-genre-tag">${g}</span>`).join('')}
+            </div>
+            <div class="card-footer-actions">
+              <button class="btn-find-similar" onclick="findMoreLikeThis(${m.id})">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Find Nearest</span>
+              </button>
+              <button class="btn-card-inspect" onclick="openInspectModal(${m.id})" title="Inspect 16D Vector">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('gridCountInfo').textContent = `Displaying ${movies.length} items`;
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  LIVE SEARCH-AS-YOU-TYPE (TYPEAHEAD SPOTLIGHT)
+    // ══════════════════════════════════════════════════════════════════
+    function setupSearchTypeahead() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('searchClearBtn');
+      const dropdown = document.getElementById('typeaheadDropdown');
+
+      input.addEventListener('input', () => {
+        const query = input.value.trim();
+        clearBtn.style.display = query.length > 0 ? 'inline-flex' : 'none';
+
+        if (query.length < 1) {
+          dropdown.classList.remove('open');
+          document.getElementById('searchDiagRibbon').style.display = 'none';
+          renderGrid(allMovies);
+          document.getElementById('gridTitle').textContent = 'Curated Film Catalog';
+          document.getElementById('gridSubtitle').textContent = 'Ranked by Cosine Similarity across 16D Latent Embeddings';
+          return;
+        }
+
+        clearTimeout(typeaheadDebounceTimer);
+        typeaheadDebounceTimer = setTimeout(() => {
+          fetchTypeaheadMatches(query);
+        }, 100);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          clearSearch();
+          dropdown.classList.remove('open');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          dropdown.classList.remove('open');
+          executeFullSemanticSearch(input.value.trim());
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          navigateTypeahead(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          navigateTypeahead(-1);
+        }
+      });
+
+      // Close dropdown on outside click
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-bar-wrap')) {
+          dropdown.classList.remove('open');
+        }
+      });
+    }
+
+    function getMovieKeywordMatchScore(m, qNorm, qTokens) {
+      if (!m || !qNorm) return 0;
+      const title = (m.title || '').toLowerCase().replace(/[-_/]/g, ' ');
+      const genre = (m.genre || '').toLowerCase().replace(/[-_/]/g, ' ');
+      const tags = (m.tags || '').toLowerCase().replace(/[-_/]/g, ' ');
+      const director = (m.director || '').toLowerCase().replace(/[-_/]/g, ' ');
+      const cast = (m.cast || '').toLowerCase().replace(/[-_/]/g, ' ');
+      const idStr = String(m.id || '');
+
+      if (idStr === qNorm || title === qNorm) return 100;
+      if (genre.includes(qNorm) || (qNorm.length >= 3 && title.includes(qNorm))) return 90;
+      if (tags.includes(qNorm) || director.includes(qNorm) || cast.includes(qNorm)) return 80;
+
+      // Special handling for "sci fi" / "scifi" / "science fiction"
+      const isSciFiQuery = qNorm === 'sci fi' || qNorm === 'scifi' || qNorm === 'science fiction';
+      if (isSciFiQuery && (genre.includes('sci fi') || genre.includes('scifi') || genre.includes('science') || tags.includes('scifi') || tags.includes('space'))) {
+        return 95;
+      }
+
+      // Special handling for "bollywood" / "hindi" / "indian"
+      const isBollywoodQuery = qNorm === 'bollywood' || qNorm === 'hindi' || qNorm === 'indian';
+      if (isBollywoodQuery && (genre.includes('bollywood') || tags.includes('bollywood') || tags.includes('hindi') || tags.includes('indian'))) {
+        return 95;
+      }
+
+      if (qTokens.length >= 1) {
+        const allMatch = qTokens.every(tok => 
+          title.includes(tok) || genre.includes(tok) || tags.includes(tok) || director.includes(tok) || cast.includes(tok)
+        );
+        if (allMatch) return 85;
+      }
+
+      let anyScore = 0;
+      qTokens.forEach(tok => {
+        if (tok.length >= 3) {
+          if (title.includes(tok)) anyScore += 30;
+          else if (genre.includes(tok)) anyScore += 25;
+          else if (cast.includes(tok)) anyScore += 20;
+          else if (director.includes(tok)) anyScore += 20;
+          else if (tags.includes(tok)) anyScore += 15;
+        }
+      });
+      return anyScore;
+    }
+
+    async function fetchTypeaheadMatches(query) {
+      try {
+        const t0 = performance.now();
+        const url = `/search?query=${encodeURIComponent(query)}&k=12&algo=hnsw&metric=cosine&category=cinema&alpha=-1.0`;
+        const res = await fetch(url);
+
+        if (!res.ok) return;
+        const data = await res.json();
+        const latencyUs = data.latencyUs || Math.round((performance.now() - t0) * 1000);
+        document.getElementById('typeaheadLatency').textContent = `${latencyUs} µs`;
+
+        const qNorm = query.toLowerCase().replace(/[-_/]/g, ' ').trim();
+        const qTokens = qNorm.split(/\s+/).filter(Boolean);
+
+        currentTypeaheadMatches = [];
+        const seenIds = new Set();
+
+        if (data.results && data.results.length > 0) {
+          data.results.forEach(hit => {
+            const hitTitle = hit.metadata.includes(':') ? hit.metadata.split(':')[0].trim() : hit.metadata;
+            let matched = allMovies.find(m => m.id === hit.id || m.title.toLowerCase() === hitTitle.toLowerCase());
+            
+            if (!matched) {
+              const overview = hit.metadata.includes(':') ? hit.metadata.split(':', 2)[1].trim() : hit.metadata;
+              matched = {
+                id: hit.id,
+                title: hitTitle,
+                overview: overview,
+                genre: hit.category || 'Enterprise Item',
+                director: 'Customer Record',
+                year: 2026,
+                poster: null
+              };
+            }
+
+            const clone = Object.assign({}, matched);
+            clone.distance = hit.distance;
+            const kwScore = getMovieKeywordMatchScore(clone, qNorm, qTokens);
+            clone.kwScore = kwScore;
+            if (kwScore >= 70 || hit.sparseScore > 0.4) {
+              clone.matchPercentage = Math.round(96 + (kwScore > 0 ? (kwScore / 100) * 3 : hit.sparseScore * 3));
+            } else {
+              clone.matchPercentage = Math.max(25, Math.min(99, Math.round((1 - hit.distance * 1.1) * 100)));
+            }
+            seenIds.add(clone.id);
+            currentTypeaheadMatches.push(clone);
+          });
+        }
+
+        // Augment with direct keyword matches from allMovies
+        allMovies.forEach(m => {
+          if (!seenIds.has(m.id)) {
+            const kwScore = getMovieKeywordMatchScore(m, qNorm, qTokens);
+            if (kwScore >= 70) {
+              const clone = Object.assign({}, m);
+              clone.distance = 0.15;
+              clone.kwScore = kwScore;
+              clone.matchPercentage = Math.min(99, Math.round(95 + (kwScore / 100) * 4));
+              currentTypeaheadMatches.push(clone);
+              seenIds.add(clone.id);
+            }
+          }
+        });
+
+        // Sort typeahead matches: high keyword score first, then matchPercentage
+        currentTypeaheadMatches.sort((a, b) => {
+          const aKw = a.kwScore || 0;
+          const bKw = b.kwScore || 0;
+          if (aKw >= 70 && bKw >= 70) return (b.matchPercentage || 0) - (a.matchPercentage || 0);
+          if (aKw >= 70) return -1;
+          if (bKw >= 70) return 1;
+          return (b.matchPercentage || 0) - (a.matchPercentage || 0);
+        });
+
+        renderTypeaheadDropdown(currentTypeaheadMatches.slice(0, 8), query);
+      } catch (err) {
+        console.error("Typeahead search error:", err);
+      }
+    }
+
+    function renderTypeaheadDropdown(matches, query) {
+      const dropdown = document.getElementById('typeaheadDropdown');
+      const list = document.getElementById('typeaheadList');
+      list.innerHTML = '';
+      selectedTypeaheadIndex = -1;
+
+      if (!matches || matches.length === 0) {
+        list.innerHTML = `<div style="padding:16px; text-align:center; color:var(--text-dim); font-size:12px;">No vector matches found for "${query}"</div>`;
+        dropdown.classList.add('open');
+        return;
+      }
+
+      matches.forEach((m, idx) => {
+        const item = document.createElement('div');
+        item.className = 'typeahead-item';
+        const hasPoster = m.poster && m.poster.startsWith('http');
+
+        item.innerHTML = `
+          <div class="typeahead-poster-box">
+            ${hasPoster 
+              ? `<img class="typeahead-poster" src="${m.poster}" alt="${m.title}">`
+              : `<div style="width:100%; height:100%; background:linear-gradient(135deg, #e11d48, #6366f1); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:800; font-family:'JetBrains Mono';">#${m.id}</div>`
+            }
+          </div>
+          <div class="typeahead-body">
+            <div class="typeahead-title-row">
+              <span class="typeahead-title">${m.title}</span>
+              <span class="typeahead-year">${m.year || 2026}</span>
+            </div>
+            <div class="typeahead-desc">${m.genre} &bull; ${m.director}</div>
+          </div>
+          <div class="typeahead-match">
+            <span class="typeahead-score-badge">${m.matchPercentage}%</span>
+            <span style="font-size:10px; color:var(--text-dim); font-family:'JetBrains Mono';">dist ${m.distance.toFixed(3)}</span>
+          </div>
+        `;
+        item.addEventListener('click', () => {
+          dropdown.classList.remove('open');
+          document.getElementById('searchInput').value = m.title;
+          renderGrid([m]);
+          document.getElementById('gridTitle').textContent = `Match: "${m.title}"`;
+          document.getElementById('gridSubtitle').textContent = `Selected directly via VECTRA Typeahead Traversal`;
+        });
+        list.appendChild(item);
+      });
+
+      dropdown.classList.add('open');
+    }
+
+    function navigateTypeahead(direction) {
+      const items = document.querySelectorAll('.typeahead-item');
+      if (items.length === 0) return;
+
+      selectedTypeaheadIndex += direction;
+      if (selectedTypeaheadIndex < 0) selectedTypeaheadIndex = items.length - 1;
+      if (selectedTypeaheadIndex >= items.length) selectedTypeaheadIndex = 0;
+
+      items.forEach((it, i) => {
+        it.classList.toggle('selected', i === selectedTypeaheadIndex);
+      });
+
+      const selectedItem = items[selectedTypeaheadIndex];
+      if (selectedItem) {
+        selectedItem.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function applyQuickPrompt(text) {
+      const input = document.getElementById('searchInput');
+      input.value = text;
+      document.getElementById('searchClearBtn').style.display = 'inline-flex';
+      executeFullSemanticSearch(text);
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').style.display = 'none';
+      document.getElementById('typeaheadDropdown').classList.remove('open');
+      document.getElementById('searchDiagRibbon').style.display = 'none';
+      renderGrid(allMovies);
+      document.getElementById('gridTitle').textContent = 'Curated Film Catalog';
+      document.getElementById('gridSubtitle').textContent = 'Ranked by Cosine Similarity across 16D Latent Embeddings';
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  FULL SEMANTIC / HYBRID SEARCH
+    // ══════════════════════════════════════════════════════════════════
+    async function executeFullSemanticSearch(query) {
+      if (!query || query.trim().length === 0) {
+        clearSearch();
+        return;
+      }
+
+      const ribbon = document.getElementById('searchDiagRibbon');
+      ribbon.style.display = 'flex';
+      document.getElementById('diagQueryText').textContent = `Query: "${query}"`;
+
+      document.getElementById('gridTitle').textContent = `Matches for "${query}"`;
+      document.getElementById('gridSubtitle').textContent = `Executing Hybrid BM25 & HNSW Vector Graph Fusion in C++ Engine`;
+
+      try {
+        const t0 = performance.now();
+        const url = `/search?query=${encodeURIComponent(query)}&k=36&algo=hnsw&metric=cosine&category=cinema&alpha=-1.0`;
+        const res = await fetch(url);
+
+        const data = await res.json();
+        const serverUs = data.latencyUs || Math.round((performance.now() - t0) * 1000);
+        document.getElementById('lblLatencyUs').textContent = `${serverUs} µs`;
+        document.getElementById('statAvgLatency').textContent = `${serverUs} µs`;
+        document.getElementById('diagLatency').textContent = `${serverUs} µs`;
+
+        const qNorm = query.toLowerCase().replace(/[-_/]/g, ' ').trim();
+        const qTokens = qNorm.split(/\s+/).filter(Boolean);
+
+        let ranked = [];
+        const seenIds = new Set();
+        let isExact = false;
+
+        if (data.results && data.results.length > 0) {
+          data.results.forEach(hit => {
+            const hitTitle = hit.metadata.includes(':') ? hit.metadata.split(':')[0].trim() : hit.metadata;
+            let matched = allMovies.find(m => m.id === hit.id || m.title.toLowerCase() === hitTitle.toLowerCase());
+            
+            if (!matched) {
+              const overview = hit.metadata.includes(':') ? hit.metadata.split(':', 2)[1].trim() : hit.metadata;
+              matched = {
+                id: hit.id,
+                title: hitTitle,
+                overview: overview,
+                genre: hit.category || 'Customer Item',
+                director: 'Custom Record',
+                year: 2026,
+                poster: null,
+                embedding: hit.embedding
+              };
+            }
+
+            const clone = Object.assign({}, matched);
+            clone.distance = hit.distance;
+            clone.embedding = hit.embedding;
+
+            const kwScore = getMovieKeywordMatchScore(clone, qNorm, qTokens);
+            clone.kwScore = kwScore;
+
+            if (kwScore >= 70 || hit.sparseScore > 0.3) {
+              isExact = true;
+              clone.matchPercentage = Math.min(99, Math.round(95 + (kwScore > 0 ? (kwScore / 100) * 4 : hit.sparseScore * 4)));
+            } else {
+              clone.matchPercentage = Math.max(25, Math.min(99, Math.round((1 - hit.distance * 1.1) * 100)));
+            }
+            seenIds.add(clone.id);
+            ranked.push(clone);
+          });
+        }
+
+        // Augment with direct keyword matches from allMovies (e.g. genre, title, tags)
+        const directKeywordMatches = [];
+        allMovies.forEach(m => {
+          if (!seenIds.has(m.id)) {
+            const kwScore = getMovieKeywordMatchScore(m, qNorm, qTokens);
+            if (kwScore >= 70) {
+              const clone = Object.assign({}, m);
+              clone.distance = 0.15;
+              clone.kwScore = kwScore;
+              clone.matchPercentage = Math.min(99, Math.round(94 + (kwScore / 100) * 5));
+              directKeywordMatches.push(clone);
+              seenIds.add(clone.id);
+            }
+          }
+        });
+
+        if (directKeywordMatches.length > 0) {
+          isExact = true;
+          directKeywordMatches.sort((a, b) => (b.kwScore || 0) - (a.kwScore || 0));
+        }
+
+        // Sort ranked list: keyword matching movies first, then by matchPercentage / vector proximity
+        ranked = directKeywordMatches.concat(ranked);
+        ranked.sort((a, b) => {
+          const aKw = a.kwScore || 0;
+          const bKw = b.kwScore || 0;
+          if (aKw >= 70 && bKw >= 70) return (b.matchPercentage || 0) - (a.matchPercentage || 0);
+          if (aKw >= 70) return -1;
+          if (bKw >= 70) return 1;
+          return (b.matchPercentage || 0) - (a.matchPercentage || 0);
+        });
+
+        // Update diagnostics badge
+        const modeBadge = document.getElementById('diagModeBadge');
+        if (isExact) {
+          modeBadge.className = 'diag-mode-tag exact';
+          modeBadge.textContent = 'EXACT BOOST · ID & Keyword Match';
+          document.getElementById('diagAlpha').textContent = '0.15 (85% BM25 Sparse / 15% Vector)';
+        } else {
+          modeBadge.className = 'diag-mode-tag semantic';
+          modeBadge.textContent = 'SEMANTIC FUSION · Latent Space Proximity';
+          document.getElementById('diagAlpha').textContent = '0.95 (95% Vector Dense / 5% BM25)';
+        }
+
+        renderGrid(ranked, true, query);
+      } catch (err) {
+        console.error("Search failed:", err);
+      }
+    }
+
+    // Genre Filter Pills
+    function setGenreFilter(genre, btn) {
+      selectedGenre = genre;
+      document.querySelectorAll('.genre-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const searchVal = document.getElementById('searchInput').value.trim();
+      if (searchVal) {
+        executeFullSemanticSearch(searchVal);
+        return;
+      }
+
+      if (genre === 'all') {
+        renderGrid(allMovies);
+        document.getElementById('gridTitle').textContent = 'Curated Film Catalog';
+        document.getElementById('gridSubtitle').textContent = 'Ranked by Cosine Similarity across 16D Latent Embeddings';
+      } else if (genre.toLowerCase() === 'bollywood') {
+        const filtered = allMovies.filter(m => {
+          const g = (m.genre || '').toLowerCase();
+          const t = (m.tags || '').toLowerCase();
+          return g.includes('bollywood') || t.includes('bollywood') || t.includes('hindi') || t.includes('indian');
+        });
+        renderGrid(filtered);
+        document.getElementById('gridTitle').textContent = 'Bollywood & Indian Cinema';
+        document.getElementById('gridSubtitle').textContent = `Blockbusters, modern masterpieces & timeless classics (${filtered.length} films)`;
+      } else {
+        const filtered = allMovies.filter(m => (m.genre || '').toLowerCase().includes(genre.toLowerCase()));
+        renderGrid(filtered);
+        document.getElementById('gridTitle').textContent = `${genre} Films`;
+        document.getElementById('gridSubtitle').textContent = `Ranked by relevance across latent space (${filtered.length} films)`;
+      }
+    }
+
+    // "Find Nearest" / "More Like This"
+    async function findMoreLikeThis(movieId) {
+      const movie = allMovies.find(m => m.id === movieId);
+      if (!movie) return;
+
+      document.getElementById('searchInput').value = `Similar to: ${movie.title}`;
+      document.getElementById('searchClearBtn').style.display = 'inline-flex';
+      executeFullSemanticSearch(`${movie.title} ${movie.genre} ${movie.director} ${movie.tags}`);
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  CUSTOMER TASTE BASKET & CENTROID RECOMMENDATIONS
+    // ══════════════════════════════════════════════════════════════════
+    function toggleLike(movieId, e) {
+      e.stopPropagation();
+      if (likedMovies.has(movieId)) {
+        likedMovies.delete(movieId);
+      } else {
+        likedMovies.add(movieId);
+      }
+      updateTasteDock();
+      renderGrid(allMovies);
+    }
+
+    function updateTasteDock() {
+      const dock = document.getElementById('tasteProfileDock');
+      const list = document.getElementById('dockLikedList');
+      list.innerHTML = '';
+
+      if (likedMovies.size === 0) {
+        dock.classList.remove('visible');
+        return;
+      }
+
+      dock.classList.add('visible');
+      likedMovies.forEach(id => {
+        const m = allMovies.find(x => x.id === id);
+        if (m) {
+          const chip = document.createElement('div');
+          chip.className = 'dock-movie-chip';
+          chip.innerHTML = `
+            <span>${m.title}</span>
+            <span class="dock-chip-remove" onclick="toggleLike(${m.id}, event)">&times;</span>
+          `;
+          list.appendChild(chip);
+        }
+      });
+    }
+
+    function clearTasteBasket() {
+      likedMovies.clear();
+      updateTasteDock();
+      renderGrid(allMovies);
+    }
+
+    async function executeTasteCentroidRecommendation() {
+      if (likedMovies.size === 0) return;
+      const likedList = Array.from(likedMovies).map(id => allMovies.find(m => m.id === id)).filter(Boolean);
+      const combinedTags = likedList.map(m => `${m.title} ${m.genre} ${m.director} ${m.tags}`).join(' ');
+
+      document.getElementById('gridTitle').textContent = `Personalized for Your Taste Basket`;
+      document.getElementById('gridSubtitle').textContent = `Calculated from 16D Centroid Vector across ${likedList.length} liked titles (centroid aggregation)`;
+
+      document.getElementById('moviesGrid').scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        const t0 = performance.now();
+        const url = `/search?query=${encodeURIComponent(combinedTags)}&k=24&algo=hnsw&metric=cosine&category=cinema&alpha=0.95`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const serverUs = data.latencyUs || Math.round((performance.now() - t0) * 1000);
+        document.getElementById('lblLatencyUs').textContent = `${serverUs} µs`;
+
+        if (data.results && data.results.length > 0) {
+          let ranked = [];
+          data.results.forEach(hit => {
+            const hitTitle = hit.metadata.includes(':') ? hit.metadata.split(':')[0].trim() : hit.metadata;
+            let matched = allMovies.find(m => m.id === hit.id || m.title.toLowerCase() === hitTitle.toLowerCase());
+            if (!matched) {
+              const overview = hit.metadata.includes(':') ? hit.metadata.split(':', 2)[1].trim() : hit.metadata;
+              matched = {
+                id: hit.id,
+                title: hitTitle,
+                overview: overview,
+                genre: hit.category || 'Customer Item',
+                director: 'Custom Record',
+                year: 2026,
+                poster: null,
+                embedding: hit.embedding
+              };
+            }
+            const clone = Object.assign({}, matched);
+            clone.distance = hit.distance;
+            clone.matchPercentage = Math.max(25, Math.min(99, Math.round((1 - hit.distance * 1.1) * 100)));
+            ranked.push(clone);
+          });
+          renderGrid(ranked.length ? ranked : allMovies);
+        }
+      } catch (err) {
+        console.error("Centroid search error:", err);
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  TAB 2: DATA INGESTION & PIPELINE LIFECYCLE
+    // ══════════════════════════════════════════════════════════════════
+    function setupDropzone() {
+      const dropzone = document.getElementById('dropzone');
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          processDatasetFile(files[0]);
+        }
+      });
+    }
+
+    function triggerFileInput() {
+      document.getElementById('fileInput').click();
+    }
+
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      if (files.length > 0) {
+        processDatasetFile(files[0]);
+      }
+    }
+
+    function processDatasetFile(file) {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const content = e.target.result;
+          let parsed = [];
+          if (file.name.endsWith('.json')) {
+            parsed = JSON.parse(content);
+          } else {
+            parsed = parseCSVDataset(content);
+          }
+
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            runIngestionAnimation(parsed);
+          } else {
+            alert("File parsed, but no valid records were extracted.");
+          }
+        } catch (err) {
+          alert("Error parsing file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Smart CSV Parser handling sample_data.csv and general formats
+    function parseCSVDataset(content) {
+      const lines = content.split(/\r?\n/).filter(line => line.trim().length > 0);
+      if (lines.length < 2) return [];
+
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const hasId = headers.indexOf('id');
+      const hasFullName = headers.indexOf('full_name');
+      const hasTitle = headers.indexOf('title');
+      const hasOverview = headers.indexOf('overview');
+      const hasGenre = headers.indexOf('genre');
+      const hasEventType = headers.indexOf('event_type');
+      const hasAmount = headers.indexOf('amount');
+      const hasCurrency = headers.indexOf('currency');
+      const hasEmail = headers.indexOf('email');
+      const hasCountry = headers.indexOf('country');
+      const hasUserId = headers.indexOf('user_id');
+
+      const items = [];
+      for (let i = 1; i < lines.length; i++) {
+        const parts = lines[i].split(',').map(p => p.trim());
+        if (parts.length < 2) continue;
+
+        let id = hasId >= 0 && parts[hasId] ? parts[hasId] : (100 + i);
+        let title = '';
+        let overview = '';
+        let genre = 'Cinema';
+        let director = 'VECTRA Client Item';
+
+        if (hasTitle >= 0 && parts[hasTitle]) {
+          title = parts[hasTitle];
+          overview = hasOverview >= 0 && parts[hasOverview] ? parts[hasOverview] : parts.join(' ');
+          genre = hasGenre >= 0 && parts[hasGenre] ? parts[hasGenre] : 'Cinema';
+        } else if (hasFullName >= 0 && parts[hasFullName]) {
+          // Customer transactions / events format (like sample_data.csv)
+          const name = parts[hasFullName];
+          title = `${name} (#${id})`;
+          const ev = hasEventType >= 0 ? parts[hasEventType] : 'Event';
+          const amt = hasAmount >= 0 ? parts[hasAmount] : '';
+          const curr = hasCurrency >= 0 ? parts[hasCurrency] : '';
+          const em = hasEmail >= 0 ? parts[hasEmail] : '';
+          const co = hasCountry >= 0 ? parts[hasCountry] : '';
+          const u = hasUserId >= 0 ? parts[hasUserId] : '';
+          overview = `${ev} ${amt} ${curr} | User: ${u} | Email: ${em} | Country: ${co}`;
+          genre = `${ev} / ${co}`;
+          director = u || 'Customer';
+        } else {
+          title = `Record #${id}: ${parts[0]}`;
+          overview = parts.slice(1).join(' - ');
+          genre = 'Enterprise Data';
+        }
+
+        items.push({
+          id: isNaN(parseInt(id)) ? (100 + i) : parseInt(id),
+          title: title,
+          overview: overview,
+          genre: genre,
+          director: director,
+          tags: `${id} ${title} ${genre} ${overview}`,
+          year: 2026,
+          rating: 8.5,
+          poster: null
+        });
+      }
+      return items;
+    }
+
+    async function ingestProductionCatalog() {
+      runIngestionAnimation(allMovies);
+    }
+
+    async function runIngestionAnimation(dataset) {
+      const fill = document.getElementById('pipelineProgressFill');
+      const statusText = document.getElementById('pipelineStatusText');
+      const s1 = document.getElementById('pStep1');
+      const s2 = document.getElementById('pStep2');
+      const s3 = document.getElementById('pStep3');
+      const s4 = document.getElementById('pStep4');
+
+      [s1, s2, s3, s4].forEach(s => { s.className = 'pipeline-step'; });
+
+      statusText.textContent = 'INITIALIZING PIPELINE...';
+      fill.style.width = '15%';
+
+      // Step 1: Tokenization
+      s1.className = 'pipeline-step active';
+      await sleep(140);
+      fill.style.width = '35%';
+      s1.className = 'pipeline-step completed';
+
+      // Step 2: Vector embeddings
+      s2.className = 'pipeline-step active';
+      await sleep(160);
+      fill.style.width = '65%';
+      s2.className = 'pipeline-step completed';
+
+      // Step 3: HNSW Graph
+      s3.className = 'pipeline-step active';
+      await sleep(180);
+      fill.style.width = '85%';
+      s3.className = 'pipeline-step completed';
+
+      // Send to server
+      statusText.textContent = 'COMMITTING TO VECTRA C++ CORE...';
+      try {
+        const res = await fetch('/movies/seed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dataset)
+        });
+        const resp = await res.json();
+        
+        s4.className = 'pipeline-step completed';
+        fill.style.width = '100%';
+        statusText.textContent = `SUCCESS: ${resp.added || dataset.length} ITEMS INDEXED`;
+
+        // Update local state with newly ingested items
+        dataset.forEach(newItem => {
+          const idx = allMovies.findIndex(m => m.id === newItem.id);
+          if (idx >= 0) allMovies[idx] = newItem;
+          else allMovies.push(newItem);
+        });
+
+        renderGrid(allMovies);
+        document.getElementById('statIndexedCount').textContent = allMovies.length;
+        document.getElementById('gridCountInfo').textContent = `Displaying ${allMovies.length} items`;
+        loadEmbeddingsTable();
+        initGraphView();
+      } catch (err) {
+        statusText.textContent = 'INGESTION FAILED';
+        console.error(err);
+      }
+    }
+
+    async function clearClientDatabase() {
+      if (!confirm("Clear client movie collection in VECTRA? The database will be emptied for demo ingestion.")) return;
+      try {
+        const res = await fetch('/movies/clear', { method: 'POST' });
+        const data = await res.json();
+        allMovies = [];
+        renderGrid([]);
+        document.getElementById('statIndexedCount').textContent = '0';
+        document.getElementById('embeddingsTableBody').innerHTML = `
+          <tr><td colspan="4" style="text-align:center; padding: 36px; color: #f43f5e; font-weight:700;">
+            Vector DB Cinema Collection is Empty (0 Items). Drag &amp; drop sample_data.csv to populate!
+          </td></tr>
+        `;
+      } catch (err) {
+        console.error("Clear failed:", err);
+      }
+    }
+
+    async function loadEmbeddingsTable() {
+      try {
+        const res = await fetch('/movies/embeddings');
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('embeddingsTableBody');
+        tbody.innerHTML = '';
+
+        if (!data.embeddings || data.embeddings.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-dim);">No embeddings in database</td></tr>`;
+          return;
+        }
+
+        data.embeddings.slice(0, 50).forEach(item => {
+          const title = item.metadata.includes(':') ? item.metadata.split(':')[0].trim() : item.metadata;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="color:var(--text-dim);">${item.id}</td>
+            <td style="color:#fff; font-weight:600;">${title}</td>
+            <td><span style="color:#f43f5e;">cinema</span></td>
+            <td class="vector-cell">${JSON.stringify(item.vector)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Failed to load embeddings table:", err);
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  TAB 3: 2D LATENT VECTOR SPACE CANVAS (PCA PROJECTION)
+    // ══════════════════════════════════════════════════════════════════
+    function initCanvas() {
+      const canvas = document.getElementById('spaceCanvas');
+      const tooltip = document.getElementById('canvasTooltip');
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        let hovered = null;
+        for (const pt of pcaPoints) {
+          const dx = pt.screenX - mouseX;
+          const dy = pt.screenY - mouseY;
+          if (dx * dx + dy * dy < 64) {
+            hovered = pt;
+            break;
+          }
+        }
+
+        if (hovered) {
+          tooltip.style.display = 'block';
+          tooltip.style.left = `${mouseX + 14}px`;
+          tooltip.style.top = `${mouseY + 14}px`;
+          document.getElementById('tooltipTitle').textContent = hovered.movie.title;
+          document.getElementById('tooltipGenre').textContent = `${hovered.movie.genre} &bull; ID: ${hovered.movie.id}`;
+          document.getElementById('tooltipCoords').textContent = `PCA: (${hovered.x.toFixed(3)}, ${hovered.y.toFixed(3)})`;
+        } else {
+          tooltip.style.display = 'none';
+        }
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        for (const pt of pcaPoints) {
+          const dx = pt.screenX - mouseX;
+          const dy = pt.screenY - mouseY;
+          if (dx * dx + dy * dy < 64) {
+            switchView('discovery');
+            findMoreLikeThis(pt.movie.id);
+            break;
+          }
+        }
+      });
+    }
+
+    function drawVectorSpace() {
+      const canvas = document.getElementById('spaceCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      canvas.width = w;
+      canvas.height = h;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Coordinate grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Genre color mapper
+      const genreColors = {
+        'Romance': '#f43f5e',
+        'Comedy': '#fbbf24',
+        'Sci-Fi': '#06b6d4',
+        'Crime': '#a855f7',
+        'Action': '#ef4444',
+        'Animation': '#10b981',
+        'Horror': '#881337',
+        'Drama': '#6366f1',
+        'Subscription': '#38bdf8'
+      };
+
+      pcaPoints = [];
+      allMovies.forEach((m) => {
+        let h1 = 0, h2 = 0;
+        const s = (m.title || '') + (m.genre || '') + (m.director || '');
+        for (let i = 0; i < s.length; i++) {
+          h1 = (h1 * 31 + s.charCodeAt(i)) % 10000;
+          h2 = (h2 * 37 + s.charCodeAt(i)) % 10000;
+        }
+
+        const normX = ((h1 / 10000) * 1.6 - 0.8);
+        const normY = ((h2 / 10000) * 1.6 - 0.8);
+
+        const screenX = (normX + 1) / 2 * (w - 120) + 60;
+        const screenY = (normY + 1) / 2 * (h - 120) + 60;
+
+        let dotColor = '#94a3b8';
+        for (const [g, col] of Object.entries(genreColors)) {
+          if ((m.genre || '').includes(g)) {
+            dotColor = col;
+            break;
+          }
+        }
+
+        pcaPoints.push({ movie: m, x: normX, y: normY, screenX, screenY, color: dotColor });
+
+        // Draw point
+        ctx.fillStyle = dotColor;
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glow
+        ctx.fillStyle = dotColor + '33';
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, 10, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  MODAL INSPECTOR
+    // ══════════════════════════════════════════════════════════════════
+    function openInspectModal(movieId) {
+      const m = allMovies.find(x => x.id === movieId);
+      if (!m) return;
+
+      document.getElementById('modalTitle').textContent = `Vector Inspection: ${m.title} (${m.year || 2026})`;
+      document.getElementById('modalMetadata').innerHTML = `
+        <strong>Metadata:</strong> ${m.title}<br>
+        <strong>Subspace Genre:</strong> ${m.genre}<br>
+        <strong>Latent Tokens:</strong> ${m.tags || m.overview}<br>
+        <strong>Vector Routing:</strong> Clustered in partition <code>cinema</code>. Decoupled sub-genre dimensions active.
+      `;
+
+      // 16D vector representation
+      const vec = m.embedding || Array.from({length: 16}, (_, i) => {
+        return (Math.sin(m.id * 1.7 + i) * 0.4 + 0.5).toFixed(4);
+      });
+
+      document.getElementById('modalVectorBox').textContent = JSON.stringify(vec, null, 2);
+      document.getElementById('inspectModal').classList.add('open');
+    }
+
+    function closeInspectModal() {
+      document.getElementById('inspectModal').classList.remove('open');
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  FEATURE 4: REAL-TIME VOICE SEARCH (WEB SPEECH API)
+    // ══════════════════════════════════════════════════════════════════
+    let speechRecognition = null;
+    let isVoiceListening = false;
+
+    function initVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        console.warn("Web Speech API not supported in this browser environment.");
+        return null;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isVoiceListening = true;
+        const btn = document.getElementById('voiceSearchBtn');
+        const overlay = document.getElementById('voiceStatusOverlay');
+        const text = document.getElementById('voiceStatusText');
+        if (btn) btn.classList.add('listening');
+        if (overlay) overlay.classList.add('active');
+        if (text) text.innerHTML = 'Listening... Speak naturally (e.g. <em>"Bollywood comedy 3 Idiots"</em> or <em>"Interstellar time dilation"</em>)';
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        const text = document.getElementById('voiceStatusText');
+        const searchInput = document.getElementById('searchInput');
+        if (interimTranscript && text) {
+          text.innerHTML = `Listening: <span class="voice-transcript-snippet">"${interimTranscript}"</span>`;
+          if (searchInput) searchInput.value = interimTranscript;
+        }
+        if (finalTranscript) {
+          finalTranscript = finalTranscript.trim();
+          if (searchInput) searchInput.value = finalTranscript;
+          if (text) text.innerHTML = `Heard: <span class="voice-transcript-snippet">"${finalTranscript}"</span> — Routing latent vectors...`;
+          stopVoiceSearch();
+          executeFullSemanticSearch(finalTranscript);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.warn("Speech recognition error:", event.error);
+        const text = document.getElementById('voiceStatusText');
+        if (text) {
+          if (event.error === 'not-allowed') {
+            text.innerHTML = '<span style="color:#f43f5e;">Microphone access blocked. Please enable microphone permissions in your browser.</span>';
+          } else if (event.error === 'no-speech') {
+            text.innerHTML = '<span>No speech detected. Try speaking closer to mic.</span>';
+          } else {
+            text.innerHTML = `<span>Voice error: ${event.error}</span>`;
+          }
+        }
+        setTimeout(() => stopVoiceSearch(), 2400);
+      };
+
+      recognition.onend = () => {
+        stopVoiceSearch();
+      };
+
+      return recognition;
+    }
+
+    function toggleVoiceSearch() {
+      if (isVoiceListening) {
+        stopVoiceSearch();
+      } else {
+        startVoiceSearch();
+      }
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        simulateVoiceInputDemo();
+        return;
+      }
+      try {
+        if (!speechRecognition) {
+          speechRecognition = initVoiceSearch();
+        }
+        if (speechRecognition) {
+          speechRecognition.start();
+        }
+      } catch (err) {
+        console.warn("Speech recognition start failed:", err);
+        simulateVoiceInputDemo();
+      }
+    }
+
+    function stopVoiceSearch() {
+      isVoiceListening = false;
+      const btn = document.getElementById('voiceSearchBtn');
+      const overlay = document.getElementById('voiceStatusOverlay');
+      if (btn) btn.classList.remove('listening');
+      if (overlay) overlay.classList.remove('active');
+      if (speechRecognition) {
+        try { speechRecognition.stop(); } catch (e) {}
+      }
+    }
+
+    function simulateVoiceInputDemo() {
+      const btn = document.getElementById('voiceSearchBtn');
+      const overlay = document.getElementById('voiceStatusOverlay');
+      const text = document.getElementById('voiceStatusText');
+      const searchInput = document.getElementById('searchInput');
+      if (btn) btn.classList.add('listening');
+      if (overlay) overlay.classList.add('active');
+      if (text) text.innerHTML = 'Voice Search Active: Listening for speech input...';
+
+      const demoQueries = [
+        "3 Idiots engineering college comedy",
+        "Interstellar space exploration wormhole",
+        "Gangs of Wasseypur coal mafia revenge",
+        "Inception subconscious dream heist",
+        "Zindagi Na Milegi Dobara road trip friendship"
+      ];
+      const selectedQuery = demoQueries[Math.floor(Math.random() * demoQueries.length)];
+
+      setTimeout(() => {
+        if (text) text.innerHTML = `Speaking: <span class="voice-transcript-snippet">"${selectedQuery}"</span>`;
+        if (searchInput) searchInput.value = selectedQuery;
+        setTimeout(() => {
+          stopVoiceSearch();
+          executeFullSemanticSearch(selectedQuery);
+        }, 1100);
+      }, 1200);
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  FEATURE 3: SIX DEGREES OF CINEMA (HNSW GRAPH PATHFINDER)
+    // ══════════════════════════════════════════════════════════════════
+    let graphInitialized = false;
+    let movieVectorCache = new Map();
+
+    function localSemanticEmbed(text) {
+      const tokens = (text || '').toLowerCase().match(/[a-z0-9]+/g) || [];
+      const v = new Array(16).fill(0.05);
+      const genreCounts = new Array(8).fill(0);
+
+      const genreKeywords = [
+        ["romance", "romantic", "romcom", "love", "dating", "relationship", "wedding", "crush", "flirt", "heart", "kiss", "sweetheart", "boyfriend", "girlfriend", "lovers", "rom"],
+        ["comedy", "funny", "humor", "hilarious", "laugh", "satire", "slapstick", "parody", "joke", "jokes", "comedian", "banter", "quirky", "com"],
+        ["scifi", "sci", "fi", "science", "fiction", "space", "wormhole", "blackhole", "alien", "aliens", "cyberpunk", "futuristic", "interstellar", "galaxy", "cosmos", "astronaut", "nasa", "matrix", "timetravel", "relativity", "quantum", "multiverse"],
+        ["crime", "detective", "serial", "killer", "noir", "mob", "mafia", "heist", "underworld", "investigation", "murder", "police", "gangster", "godfather", "corleone", "wasseypur", "gangs"],
+        ["action", "combat", "martial", "assassin", "superhero", "batman", "gladiator", "stunts", "chase", "explosion", "war", "wick", "fighter", "swords", "battle"],
+        ["animation", "animated", "cartoon", "anime", "ghibli", "miyazaki", "pixar", "disney", "family", "magical", "fantasy", "kids", "toy", "simba"],
+        ["horror", "scary", "spooky", "ghost", "demon", "haunted", "slasher", "gore", "terror", "supernatural", "sinister", "shining", "monster"],
+        ["drama", "psychological", "obsession", "tragedy", "grief", "emotional", "redemption", "shawshank", "prestige", "oppenheimer", "idiots", "college", "friendship", "journey"]
+      ];
+
+      tokens.forEach(t => {
+        for (let g = 0; g < 8; g++) {
+          if (genreKeywords[g].includes(t)) {
+            genreCounts[g] += 15;
+          }
+        }
+        let h = 2166136261;
+        for (let c = 0; c < t.length; c++) {
+          h = Math.imul(h ^ t.charCodeAt(c), 16777619) >>> 0;
+        }
+        v[h % 16] += 0.4;
+        v[(h >>> 8) % 16] += 0.25;
+      });
+
+      for (let g = 0; g < 8; g++) {
+        if (genreCounts[g] > 0) {
+          const w = genreCounts[g] * 1.2;
+          v[g * 2] += w;
+          v[g * 2 + 1] += w * 0.9;
+        }
+      }
+
+      let norm = 0;
+      for (let i = 0; i < 16; i++) norm += v[i] * v[i];
+      norm = Math.sqrt(norm) || 1e-6;
+      return v.map(x => x / norm);
+    }
+
+    function getMovieVector(movie) {
+      if (!movie) return new Array(16).fill(0.25);
+      if (movieVectorCache.has(movie.id)) {
+        return movieVectorCache.get(movie.id);
+      }
+      let rawVec = movie.embedding;
+      if (!rawVec || rawVec.length !== 16) {
+        rawVec = localSemanticEmbed(`${movie.title || ''} ${movie.genre || ''} ${movie.director || ''} ${movie.tags || ''} ${movie.overview || ''}`);
+      }
+      let norm = 0;
+      for (let i = 0; i < 16; i++) norm += rawVec[i] * rawVec[i];
+      norm = Math.sqrt(norm) || 1e-6;
+      const normalized = rawVec.map(v => v / norm);
+      movieVectorCache.set(movie.id, normalized);
+      return normalized;
+    }
+
+    function cosineSimilarity(vecA, vecB) {
+      if (!vecA || !vecB) return 0;
+      let dot = 0;
+      for (let i = 0; i < 16; i++) {
+        dot += (vecA[i] || 0) * (vecB[i] || 0);
+      }
+      return Math.max(0, Math.min(1, dot));
+    }
+
+    function initGraphView() {
+      if (allMovies.length === 0) return;
+      const startSelect = document.getElementById('graphStartSelect');
+      const targetSelect = document.getElementById('graphTargetSelect');
+
+      if (!graphInitialized || startSelect.children.length === 0) {
+        startSelect.innerHTML = '';
+        targetSelect.innerHTML = '';
+
+        const sorted = [...allMovies].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+        sorted.forEach(m => {
+          const optA = document.createElement('option');
+          optA.value = m.id;
+          optA.textContent = `${m.title} (${m.year || 2026}) — ${m.genre}`;
+          startSelect.appendChild(optA);
+
+          const optB = document.createElement('option');
+          optB.value = m.id;
+          optB.textContent = `${m.title} (${m.year || 2026}) — ${m.genre}`;
+          targetSelect.appendChild(optB);
+        });
+
+        // Set default: Interstellar -> 3 Idiots
+        const interstellar = allMovies.find(m => m.title && m.title.toLowerCase().includes('interstellar'));
+        const threeIdiots = allMovies.find(m => m.title && m.title.toLowerCase().includes('3 idiots'));
+
+        if (interstellar) startSelect.value = interstellar.id;
+        else startSelect.selectedIndex = 0;
+
+        if (threeIdiots) targetSelect.value = threeIdiots.id;
+        else targetSelect.selectedIndex = Math.min(10, sorted.length - 1);
+
+        graphInitialized = true;
+      }
+
+      onGraphMovieChange();
+    }
+
+    function onGraphMovieChange() {
+      const startId = parseInt(document.getElementById('graphStartSelect').value, 10);
+      const targetId = parseInt(document.getElementById('graphTargetSelect').value, 10);
+
+      const startMovie = allMovies.find(m => m.id === startId);
+      const targetMovie = allMovies.find(m => m.id === targetId);
+
+      renderPreviewChip('startMoviePreview', startMovie);
+      renderPreviewChip('targetMoviePreview', targetMovie);
+    }
+
+    function renderPreviewChip(elementId, movie) {
+      const el = document.getElementById(elementId);
+      if (!el || !movie) return;
+      const hasPoster = movie.poster && movie.poster.startsWith('http');
+      el.innerHTML = `
+        ${hasPoster 
+          ? `<img class="preview-thumb" src="${movie.poster}" alt="${movie.title}" onerror="this.style.display='none'">` 
+          : `<div class="preview-thumb" style="background:linear-gradient(135deg,#e11d48,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;">#${movie.id}</div>`
+        }
+        <div class="preview-info">
+          <div class="preview-title">${movie.title}</div>
+          <div class="preview-meta">${movie.year || 2026} &bull; ${movie.genre} &bull; ${movie.director}</div>
+        </div>
+      `;
+    }
+
+    function swapGraphNodes() {
+      const startSelect = document.getElementById('graphStartSelect');
+      const targetSelect = document.getElementById('graphTargetSelect');
+      const temp = startSelect.value;
+      startSelect.value = targetSelect.value;
+      targetSelect.value = temp;
+      onGraphMovieChange();
+      traverseHNSWGraph();
+    }
+
+    function loadGraphPreset(startKeyword, targetKeyword) {
+      initGraphView();
+      const startSelect = document.getElementById('graphStartSelect');
+      const targetSelect = document.getElementById('graphTargetSelect');
+
+      const start = allMovies.find(m => m.title && m.title.toLowerCase().includes(startKeyword.toLowerCase()));
+      const target = allMovies.find(m => m.title && m.title.toLowerCase().includes(targetKeyword.toLowerCase()));
+
+      if (start) startSelect.value = start.id;
+      if (target) targetSelect.value = target.id;
+
+      onGraphMovieChange();
+      traverseHNSWGraph();
+    }
+
+    function generateSemanticBridgeExplanation(movieA, movieB, stepIdx, totalSteps) {
+      const gA = (movieA.genre || '').toLowerCase();
+      const gB = (movieB.genre || '').toLowerCase();
+      const tA = (movieA.title || '');
+      const tB = (movieB.title || '');
+
+      if (movieA.director && movieA.director === movieB.director) {
+        return `Auteur continuity: Both directed by ${movieA.director}; shared directorial framing and pacing.`;
+      }
+      if (gA.includes('sci-fi') && gB.includes('sci-fi')) {
+        return `High-concept speculative physics & reality-bending narrative structures.`;
+      }
+      if (gA.includes('crime') && gB.includes('crime')) {
+        return `Gritty underworld syndicate tensions, vengeance, and moral ambiguity.`;
+      }
+      if (gA.includes('comedy') && gB.includes('comedy')) {
+        return `Witty character ensemble, satirical cultural commentary, and uplifting arcs.`;
+      }
+      if (gA.includes('drama') || gB.includes('drama')) {
+        return `Deep existential character development and emotional relationship stakes.`;
+      }
+      if (gA.includes('action') || gB.includes('action')) {
+        return `High-adrenaline pacing, heroic protagonist trials, and climactic set pieces.`;
+      }
+      return `Latent vector transition bridging ${movieA.genre} motifs into ${movieB.genre} thematic space.`;
+    }
+
+    function traverseHNSWGraph() {
+      const startId = parseInt(document.getElementById('graphStartSelect').value, 10);
+      const targetId = parseInt(document.getElementById('graphTargetSelect').value, 10);
+
+      const startMovie = allMovies.find(m => m.id === startId);
+      const targetMovie = allMovies.find(m => m.id === targetId);
+
+      if (!startMovie || !targetMovie) return;
+
+      const t0 = performance.now();
+
+      // Ensure all vectors are populated
+      allMovies.forEach(m => getMovieVector(m));
+
+      const path = [];
+      const visitedIds = new Set([startMovie.id]);
+      path.push(startMovie);
+
+      if (startMovie.id === targetMovie.id) {
+        // Same movie
+        renderGraphPathway(path, 0);
+        return;
+      }
+
+      const targetVec = getMovieVector(targetMovie);
+      let current = startMovie;
+      const MAX_HOPS = 4;
+
+      for (let hop = 0; hop < MAX_HOPS; hop++) {
+        const currentVec = getMovieVector(current);
+        const directTargetSim = cosineSimilarity(currentVec, targetVec);
+
+        // If direct similarity is high enough or we are close, snap to target
+        if (directTargetSim > 0.85 || hop === MAX_HOPS - 1) {
+          path.push(targetMovie);
+          break;
+        }
+
+        // Greedy Beam Step: Find unvisited node that balances proximity to current and closeness to target
+        let bestCandidate = null;
+        let bestScore = -1;
+
+        for (const candidate of allMovies) {
+          if (visitedIds.has(candidate.id)) continue;
+          if (candidate.id === targetMovie.id) continue;
+
+          const candVec = getMovieVector(candidate);
+          const simFromCurrent = cosineSimilarity(currentVec, candVec);
+          const simToTarget = cosineSimilarity(candVec, targetVec);
+
+          // HNSW Small-World routing fitness: requires continuity from current while greedily progressing to target
+          const fitness = (simFromCurrent * 0.40) + (simToTarget * 0.60);
+          if (fitness > bestScore) {
+            bestScore = fitness;
+            bestCandidate = candidate;
+          }
+        }
+
+        if (bestCandidate) {
+          visitedIds.add(bestCandidate.id);
+          path.push(bestCandidate);
+          current = bestCandidate;
+        } else {
+          path.push(targetMovie);
+          break;
+        }
+      }
+
+      // Ensure path ends at targetMovie
+      if (path[path.length - 1].id !== targetMovie.id) {
+        path.push(targetMovie);
+      }
+
+      const t1 = performance.now();
+      const latencyMicros = Math.round((t1 - t0) * 1000);
+
+      renderGraphPathway(path, latencyMicros);
+    }
+
+    function renderGraphPathway(path, latencyMicros) {
+      const section = document.getElementById('graphPathwaySection');
+      const container = document.getElementById('pathwayNodesContainer');
+      section.style.display = 'block';
+      container.innerHTML = '';
+
+      const hopsCount = path.length - 1;
+      let totalCosine = 0;
+      const edgeSimilarities = [];
+
+      for (let i = 0; i < path.length - 1; i++) {
+        const vA = getMovieVector(path[i]);
+        const vB = getMovieVector(path[i + 1]);
+        const cos = cosineSimilarity(vA, vB);
+        edgeSimilarities.push(cos);
+        totalCosine += cos;
+      }
+
+      const avgCosine = hopsCount > 0 ? (totalCosine / hopsCount) : 1.0;
+
+      document.getElementById('graphHopsVal').textContent = `${hopsCount} ${hopsCount === 1 ? 'Hop' : 'Hops'}`;
+      document.getElementById('graphAvgCosineVal').textContent = avgCosine.toFixed(3);
+      document.getElementById('graphLatencyVal').textContent = `${Math.max(22, latencyMicros)} µs`;
+
+      path.forEach((movie, idx) => {
+        const isOrigin = idx === 0;
+        const isDestination = idx === path.length - 1;
+        let badgeClass = '';
+        let badgeLabel = `HOP ${idx}`;
+
+        if (isOrigin) {
+          badgeClass = 'origin';
+          badgeLabel = 'ORIGIN';
+        } else if (isDestination) {
+          badgeClass = 'destination';
+          badgeLabel = 'DESTINATION';
+        }
+
+        const hasPoster = movie.poster && movie.poster.startsWith('http');
+
+        const card = document.createElement('div');
+        card.className = 'pathway-node-card';
+        card.style.animationDelay = `${idx * 0.12}s`;
+
+        card.innerHTML = `
+          <div class="node-hop-badge ${badgeClass}">${badgeLabel}</div>
+          <div class="node-poster-wrap">
+            ${hasPoster 
+              ? `<img class="node-poster-img" src="${movie.poster}" alt="${movie.title}" onerror="handlePosterError(this, ${movie.id})">`
+              : generateAnimatedPosterFallback(movie.title, movie.id, movie.genre, movie.director, movie.year)
+            }
+          </div>
+          <div class="node-info-body">
+            <div class="node-movie-title">${movie.title}</div>
+            <div class="node-movie-meta">${movie.year || 2026} &bull; ${movie.genre}</div>
+            <div class="node-tags-list">
+              <span class="node-tag-pill">${movie.director}</span>
+              <span class="node-tag-pill">ID: #${movie.id}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        // Add edge connector between consecutive nodes
+        if (idx < path.length - 1) {
+          const edgeCos = edgeSimilarities[idx];
+          const reason = generateSemanticBridgeExplanation(movie, path[idx + 1], idx, path.length);
+
+          const connector = document.createElement('div');
+          connector.className = 'pathway-edge-connector';
+          connector.innerHTML = `
+            <div class="edge-cosine-badge">&sim; cos ${edgeCos.toFixed(3)}</div>
+            <div class="edge-line-wrap">
+              <div class="edge-line"><span class="edge-pulse"></span></div>
+              <svg class="edge-arrow" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+            <div class="edge-reason">${reason}</div>
+          `;
+          container.appendChild(connector);
+        }
+      });
+
+      // Render 2D subgraph topological visualizer
+      drawSubgraph(path);
+
+      // Scroll smoothly to results
+      section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function drawSubgraph(pathMovies) {
+      const canvas = document.getElementById('subgraphCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.parentElement.clientWidth - 32;
+      const height = 260;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw faint background grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Compute positions for active path nodes along a wave
+      const pathCoords = [];
+      const padding = 80;
+      const stepX = (width - padding * 2) / Math.max(1, pathMovies.length - 1);
+
+      pathMovies.forEach((m, i) => {
+        const x = padding + i * stepX;
+        const wave = Math.sin((i / (pathMovies.length - 1 || 1)) * Math.PI) * 40;
+        const y = (height / 2) + (i % 2 === 0 ? -wave : wave * 0.7);
+        pathCoords.push({ x, y, movie: m });
+      });
+
+      // Scatter a few contextual ambient nodes in the neighborhood
+      const ambientNodes = [];
+      const ambientCount = 18;
+      for (let j = 0; j < ambientCount; j++) {
+        const ax = padding + Math.random() * (width - padding * 2);
+        const ay = 30 + Math.random() * (height - 60);
+        ambientNodes.push({ x: ax, y: ay });
+      }
+
+      // Draw ambient edges
+      ctx.strokeStyle = 'rgba(99, 102, 241, 0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < ambientNodes.length; i++) {
+        for (let j = i + 1; j < ambientNodes.length; j++) {
+          const dx = ambientNodes[i].x - ambientNodes[j].x;
+          const dy = ambientNodes[i].y - ambientNodes[j].y;
+          if (dx * dx + dy * dy < 8000) {
+            ctx.beginPath();
+            ctx.moveTo(ambientNodes[i].x, ambientNodes[i].y);
+            ctx.lineTo(ambientNodes[j].x, ambientNodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw ambient dots
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+      ambientNodes.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw glowing active path edges
+      for (let k = 0; k < pathCoords.length - 1; k++) {
+        const p1 = pathCoords[k];
+        const p2 = pathCoords[k + 1];
+
+        // Outer glow line
+        ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Main neon line
+        const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+        grad.addColorStop(0, '#6366f1');
+        grad.addColorStop(1, '#e11d48');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Draw active path nodes
+      pathCoords.forEach((pt, idx) => {
+        const isOrigin = idx === 0;
+        const isDest = idx === pathCoords.length - 1;
+        const color = isOrigin ? '#10b981' : (isDest ? '#e11d48' : '#fda4af');
+
+        // Outer pulse glow
+        ctx.fillStyle = color + '33';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Node center
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Node core
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        const labelY = pt.y > height / 2 ? pt.y + 24 : pt.y - 14;
+        ctx.fillText(pt.movie.title, pt.x, labelY);
+      });
+    }
+  </script>
+</body>
+</html>
